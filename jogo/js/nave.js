@@ -129,16 +129,25 @@
   });
 
   // ---------- Porta que leva a um modo de jogo ----------
-  // Usa porta-neon.glb (Blender): nós 'moldura', 'folha' e 'campo'. Ao clicar, a folha sobe
-  // para dentro da verga (como a action 'Abrir') e o jogador vai para o mapa de destino.
+  // Usa porta-neon.glb (Blender): nós 'moldura', 'folha' e 'campo'. Quando o jogador chega
+  // perto, a folha sobe para dentro da verga (como a action 'Abrir'); ao se afastar, fecha.
+  // Entrando na porta aberta (ou clicando nela), o jogador vai para o mapa de destino.
   AFRAME.registerComponent('porta-mapa', {
-    schema: { destino: { type: 'string' }, duracao: { default: 650 } },
+    schema: {
+      destino: { type: 'string' },
+      duracao: { default: 650 },
+      abrir: { default: 2.0 }, // distância (m) em que a porta abre
+      entrar: { default: 0.6 } // distância (m) em que o jogador passa pela porta
+    },
 
     init: function () {
       this.folha = null;
       this.campo = null;
-      this.abrindo = null;
+      this.abertura = 0; // 0 fechada, 1 aberta
+      this.indo = false; // clicou: abre e entra
       this.mira = 0;
+      this.posPorta = new THREE.Vector3();
+      this.posCamera = new THREE.Vector3();
       this.el.addEventListener('model-loaded', () => {
         const modelo = this.el.getObject3D('mesh');
         this.folha = modelo.getObjectByName('folha');
@@ -155,26 +164,36 @@
       this.el.addEventListener('mouseenter', () => { this.mira += 1; });
       this.el.addEventListener('mouseleave', () => { this.mira = Math.max(0, this.mira - 1); });
       this.el.addEventListener('click', (e) => {
-        if (this.abrindo || !this.el.classList.contains('botao')) return;
-        if (!QL.cliqueValido(e, this.el.sceneEl)) return;
+        if (!this.el.classList.contains('botao') || !QL.cliqueValido(e, this.el.sceneEl)) return;
         QL.vibrar(e.detail && e.detail.cursorEl);
-        this.abrindo = { inicio: performance.now() };
+        this.indo = true;
       });
     },
 
-    tick: function (t) {
+    tick: function (t, dt) {
       if (this.campo) {
         const alvo = this.mira > 0 ? 2.2 : 0.9 + 0.25 * Math.sin(t / 400);
         this.campo.emissiveIntensity += (alvo - this.campo.emissiveIntensity) * 0.2;
       }
-      if (!this.abrindo || !this.folha) return;
-      const f = Math.min((performance.now() - this.abrindo.inicio) / this.data.duracao, 1);
-      this.folha.scale.y = Math.max(0.001, 1 - f * f * (3 - 2 * f));
-      if (f >= 1) {
-        this.abrindo = null;
+      if (!this.folha || !QL.visivel(this.el.object3D)) return;
+
+      const camera = this.el.sceneEl.camera;
+      camera.getWorldPosition(this.posCamera);
+      this.el.object3D.getWorldPosition(this.posPorta);
+      const d = Math.hypot(this.posCamera.x - this.posPorta.x, this.posCamera.z - this.posPorta.z);
+
+      const abrir = this.indo || d < this.data.abrir;
+      const passo = Math.min(dt, 50) / this.data.duracao;
+      this.abertura = Math.max(0, Math.min(1, this.abertura + (abrir ? passo : -passo)));
+      const s = this.abertura * this.abertura * (3 - 2 * this.abertura);
+      this.folha.scale.y = Math.max(0.001, 1 - s);
+
+      if (this.abertura >= 1 && (this.indo || d < this.data.entrar)) {
+        this.indo = false;
         this.mira = 0;
+        this.abertura = 0;
+        this.folha.scale.y = 1;
         this.el.sceneEl.components.mapas.ir(this.data.destino);
-        setTimeout(() => { this.folha.scale.y = 1; }, 300);
       }
     }
   });
