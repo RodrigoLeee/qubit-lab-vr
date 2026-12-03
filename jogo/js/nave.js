@@ -128,9 +128,91 @@
     }
   });
 
+  // ---------- Vista do mapa de destino pelo vão da porta ----------
+  // Os mapas ficam todos na mesma cena (só um visível). Para mostrar o destino no vão,
+  // a cena é desenhada numa textura com o mapa de destino, o céu, a névoa e a luz dele,
+  // a partir de uma câmera que fica "do outro lado" da porta. A projeção passa exatamente
+  // pelo retângulo do vão, então a imagem muda com a posição do jogador, como uma janela.
+  const vista = {
+    camera: new THREE.PerspectiveCamera(),
+    nevoas: {},
+    mapaPorNome: function (nome) {
+      return Array.from(document.querySelectorAll('[mapa]')).find((m) => m.getAttribute('mapa').nome === nome);
+    },
+    nevoa: function (cfg) {
+      const chave = cfg.nome;
+      if (!this.nevoas[chave]) {
+        this.nevoas[chave] = cfg.nevoaLonge > 0
+          ? new THREE.Fog(cfg.corNevoa, cfg.nevoaPerto, cfg.nevoaLonge)
+          : new THREE.FogExp2(cfg.corNevoa, cfg.nevoa);
+      }
+      return this.nevoas[chave];
+    },
+    // Desenha o mapa 'nome' em 'alvo'. 'olho' é a posição do jogador no espaço da porta;
+    // 'vao' é o retângulo do vão (x0, x1, y0, y1) nesse mesmo espaço, no plano z = 0.
+    desenhar: function (sceneEl, nome, alvo, olho, vao) {
+      const destino = this.mapaPorNome(nome);
+      const renderer = sceneEl.renderer;
+      if (!destino || !renderer) return;
+      const cfg = destino.getAttribute('mapa');
+      const cena = sceneEl.object3D;
+
+      // guarda o estado atual e monta o do destino
+      const mapas = Array.from(document.querySelectorAll('[mapa]'));
+      const visiveis = mapas.map((m) => m.object3D.visible);
+      const ceus = { espaco: '#ceu-espaco', galaxia: '#ceu-galaxia', sol: '#ceu-sol' };
+      const ceuEls = Object.entries(ceus).map(([k, sel]) => [k, document.querySelector(sel)]).filter(([, el]) => el);
+      const ceuVis = ceuEls.map(([, el]) => el.object3D.visible);
+      // o jogador e o que segue a câmera dele (barra do Quântico) não aparecem na vista
+      const ocultos = [document.querySelector('#jogador')]
+        .concat(Array.from(document.querySelectorAll('[seguir-camera]'))).filter(Boolean);
+      const ocultosVis = ocultos.map((el) => el.object3D.visible);
+      const luzEl = document.querySelector('#luz-centro');
+      const luz = luzEl && luzEl.getObject3D('light');
+      const corLuz = luz && luz.color.clone();
+      const nevoaAntes = cena.fog;
+
+      mapas.forEach((m) => { m.object3D.visible = m === destino; });
+      ceuEls.forEach(([k, el]) => { el.object3D.visible = cfg.ceu === k; });
+      ocultos.forEach((el) => { el.object3D.visible = false; });
+      if (luz) luz.color.set(cfg.cor);
+      cena.fog = this.nevoa(cfg);
+
+      // câmera do outro lado: o vão fica em z = inicioZ - 0,6 no destino, olhando para -z
+      const d = Math.max(0.05, olho.z);
+      const plano = cfg.inicioZ - 0.6;
+      const cam = this.camera;
+      cam.position.set(olho.x, olho.y, plano + d);
+      cam.quaternion.identity();
+      cam.updateMatrixWorld(true);
+      const perto = 0.05, longe = 600, k = perto / d;
+      cam.projectionMatrix.makePerspective(
+        (vao.x0 - olho.x) * k, (vao.x1 - olho.x) * k,
+        (vao.y1 - olho.y) * k, (vao.y0 - olho.y) * k, perto, longe);
+      cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+
+      const xr = renderer.xr.enabled;
+      const alvoAntes = renderer.getRenderTarget();
+      renderer.xr.enabled = false;
+      renderer.setRenderTarget(alvo);
+      renderer.clear();
+      renderer.render(cena, cam);
+      renderer.setRenderTarget(alvoAntes);
+      renderer.xr.enabled = xr;
+
+      // devolve o estado
+      mapas.forEach((m, i) => { m.object3D.visible = visiveis[i]; });
+      ceuEls.forEach(([, el], i) => { el.object3D.visible = ceuVis[i]; });
+      ocultos.forEach((el, i) => { el.object3D.visible = ocultosVis[i]; });
+      if (luz) luz.color.copy(corLuz);
+      cena.fog = nevoaAntes;
+    }
+  };
+
   // ---------- Porta que leva a um modo de jogo ----------
   // Usa porta-nave.glb (Blender): nós 'moldura', 'folha' e 'campo'. Quando o jogador chega
   // perto, a folha sobe para dentro da verga (como a action 'Abrir'); ao se afastar, fecha.
+  // No lugar da luz do corredor ('campo'), o vão mostra o mapa de destino.
   // Entrando na porta aberta (ou clicando nela), o jogador vai para o mapa de destino.
   AFRAME.registerComponent('porta-mapa', {
     schema: {
@@ -148,18 +230,13 @@
       this.mira = 0;
       this.posPorta = new THREE.Vector3();
       this.posCamera = new THREE.Vector3();
+      this.olho = new THREE.Vector3();
+      this.alvo = new THREE.WebGLRenderTarget(384, 640);
       this.el.addEventListener('model-loaded', () => {
         const modelo = this.el.getObject3D('mesh');
         this.folha = modelo.getObjectByName('folha');
         const campo = modelo.getObjectByName('campo');
-        if (campo) {
-          campo.traverse((o) => {
-            if (o.material) {
-              o.material = o.material.clone();
-              this.campo = o.material;
-            }
-          });
-        }
+        if (campo) this.criarVista(modelo, campo);
       });
       this.el.addEventListener('mouseenter', () => { this.mira += 1; });
       this.el.addEventListener('mouseleave', () => { this.mira = Math.max(0, this.mira - 1); });
@@ -170,10 +247,30 @@
       });
     },
 
+    // Troca a luz do corredor por um plano com a vista do mapa de destino, do tamanho do vão.
+    criarVista: function (modelo, campo) {
+      modelo.updateMatrixWorld(true);
+      const caixa = new THREE.Box3();
+      const inversa = new THREE.Matrix4().copy(this.el.object3D.matrixWorld).invert();
+      campo.traverse((o) => {
+        if (!o.isMesh) return;
+        o.geometry.computeBoundingBox();
+        caixa.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inversa, o.matrixWorld)));
+      });
+      campo.visible = false;
+      this.vao = { x0: caixa.min.x, x1: caixa.max.x, y0: caixa.min.y, y1: caixa.max.y, z: caixa.max.z };
+      this.matVista = new THREE.MeshBasicMaterial({ map: this.alvo.texture, fog: false });
+      const plano = new THREE.Mesh(new THREE.PlaneGeometry(caixa.max.x - caixa.min.x, caixa.max.y - caixa.min.y), this.matVista);
+      plano.position.set((caixa.min.x + caixa.max.x) / 2, (caixa.min.y + caixa.max.y) / 2, caixa.max.z);
+      this.el.object3D.add(plano);
+      this.planoVista = plano;
+    },
+
     tick: function (t, dt) {
-      if (this.campo) {
-        const alvo = this.mira > 0 ? 0.75 : 0.45;
-        this.campo.emissiveIntensity += (alvo - this.campo.emissiveIntensity) * 0.2;
+      if (this.matVista) {
+        const alvo = this.mira > 0 ? 1 : 0.88;
+        const c = this.matVista.color;
+        c.setScalar(c.r + (alvo - c.r) * 0.2);
       }
       if (!this.folha || !QL.visivel(this.el.object3D)) return;
 
@@ -187,6 +284,17 @@
       this.abertura = Math.max(0, Math.min(1, this.abertura + (abrir ? passo : -passo)));
       const s = this.abertura * this.abertura * (3 - 2 * this.abertura);
       this.folha.scale.y = Math.max(0.001, 1 - s);
+
+      // vista do destino: só enquanto a porta está abrindo (a folha esconde o resto do tempo)
+      if (this.planoVista) {
+        this.planoVista.visible = this.abertura > 0;
+        if (this.abertura > 0) {
+          this.olho.copy(this.posCamera);
+          this.el.object3D.worldToLocal(this.olho);
+          this.olho.z -= this.vao.z;
+          vista.desenhar(this.el.sceneEl, this.data.destino, this.alvo, this.olho, this.vao);
+        }
+      }
 
       if (this.abertura >= 1 && (this.indo || d < this.data.entrar)) {
         this.indo = false;
