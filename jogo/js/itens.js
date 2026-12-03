@@ -25,7 +25,8 @@ AFRAME.registerComponent('pegavel', {
   },
 
   pegar: function (cursor, eventoSoltar) {
-    if (this.cursor || !cursor || !this.el.classList.contains('interagivel')) return;
+    const ativo = this.el.classList.contains('interagivel') || !!this.el.querySelector('.interagivel');
+    if (this.cursor || !cursor || !ativo) return;
     this.cursor = cursor;
     this.queda = null;
     const obj = this.el.object3D;

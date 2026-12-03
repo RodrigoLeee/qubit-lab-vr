@@ -256,6 +256,7 @@
         el.object3D.position.copy(pos);
         el.object3D.scale.setScalar(this.data.escala);
         const modelo = document.createElement('a-entity');
+        modelo.classList.add('interagivel'); // o raycaster testa a malha desta entidade
         modelo.setAttribute('gltf-model', this.data.modelo);
         modelo.setAttribute('position', '0 -0.26 0'); // pivô no meio da girafa
         el.appendChild(modelo);
@@ -389,6 +390,13 @@
     return materiais;
   }
 
+  // Liga ou desliga o clique num item feito com criarModelo. A classe vai no embrulho (que
+  // recebe os eventos) e na entidade do modelo: o raycaster do A-Frame só testa os objetos
+  // da própria entidade (object3DMap), e a malha do .glb está na entidade filha.
+  function clicavel(item, ativo) {
+    [item.el, item.modelo].forEach((e) => e.classList.toggle('interagivel', ativo));
+  }
+
   // Entidade com um modelo .glb e o pivô no meio (o modelo tem a origem na base).
   function criarModelo(pai, modelo, alturaPivo, escala) {
     const el = document.createElement('a-entity');
@@ -423,7 +431,7 @@
       this.fantasmas = this.posicoes.map((pos, i) => {
         const f = criarModelo(this.el, this.data.modelo, 0.26, this.data.escala);
         f.el.object3D.position.set(pos.x, pos.y, 0);
-        f.el.classList.add('interagivel');
+        clicavel(f, true);
         f.materiais = [];
         f.modelo.addEventListener('model-loaded', () => {
           f.materiais = fantasma(f.modelo.getObject3D('mesh'), '#7fe9ff');
@@ -449,20 +457,20 @@
     },
 
     medir: function () {
-      if (this.resultado !== null || !this.fantasmas[0].el.classList.contains('interagivel')) return;
+      if (this.resultado !== null || !this.fantasmas[0].modelo.classList.contains('interagivel')) return;
       let r = Math.random(), i = 0;
       while (i < this.posicoes.length - 1 && r > this.posicoes[i].p) { r -= this.posicoes[i].p; i++; }
       this.resultado = i;
       this.contagem[i] += 1;
       this.fantasmas.forEach((f) => {
         f.el.object3D.visible = false;
-        f.el.classList.remove('interagivel');
+        clicavel(f, false);
       });
       const pos = this.posicoes[i];
       this.real.el.object3D.position.set(pos.x, pos.y, 0);
       this.real.el.object3D.quaternion.identity();
       this.real.el.object3D.visible = true;
-      this.real.el.classList.add('interagivel');
+      clicavel(this.real, true);
       this.atualizarPainel();
     },
 
@@ -471,10 +479,10 @@
       if (peg && peg.cursor) peg.soltar();
       this.resultado = null;
       this.real.el.object3D.visible = false;
-      this.real.el.classList.remove('interagivel');
+      clicavel(this.real, false);
       this.fantasmas.forEach((f) => {
         f.el.object3D.visible = true;
-        f.el.classList.add('interagivel');
+        clicavel(f, true);
       });
       this.atualizarPainel();
     },
@@ -525,7 +533,7 @@
       this.esfera = criarModelo(this.el, this.data.modelo, 0.12, this.data.escala);
       this.esfera.el.object3D.position.copy(this.base);
       this.esfera.el.setAttribute('pegavel', 'cair: false; distancia: 0.8');
-      this.esfera.el.classList.add('interagivel');
+      clicavel(this.esfera, true);
       this.esfera.el.addEventListener('item-pego', () => this.medir());
       this.esfera.el.addEventListener('item-solto', () => { this.volta = { t: 0, de: null }; });
 
