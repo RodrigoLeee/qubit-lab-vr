@@ -86,7 +86,10 @@
       ctx.save();
       ctx.shadowColor = cor;
       ctx.shadowBlur = destacado ? 40 : 22;
-      ctx.fillStyle = destacado ? 'rgba(0, 255, 255, 0.22)' : 'rgba(3, 10, 30, 0.85)';
+      const c = new THREE.Color(cor);
+      ctx.fillStyle = destacado
+        ? `rgba(${c.r * 255 | 0}, ${c.g * 255 | 0}, ${c.b * 255 | 0}, 0.22)`
+        : 'rgba(3, 10, 30, 0.85)';
       ctx.strokeStyle = cor;
       ctx.lineWidth = destacado ? 14 : 9;
       ctx.beginPath();
@@ -112,7 +115,8 @@
 
       if (subtexto) {
         ctx.shadowBlur = 0;
-        ctx.fillStyle = destacado ? '#e6fbff' : '#8fdcff';
+        const claro = new THREE.Color(cor).lerp(new THREE.Color('#ffffff'), destacado ? 0.85 : 0.55);
+        ctx.fillStyle = '#' + claro.getHexString();
         let tamanhoSub = Math.round(tamanho * 0.42);
         ctx.font = `${tamanhoSub}px ${FONTE}`;
         while (ctx.measureText(subtexto).width > W * 0.86 && tamanhoSub > 10) {
@@ -131,7 +135,11 @@
       nome: { type: 'string' },
       tamanho: { default: 10 },
       inicioZ: { default: 3 },
-      obstaculo: { default: 0 } // raio bloqueado no centro (pilar do qubit)
+      obstaculo: { default: 0 }, // raio bloqueado no centro (pilar do qubit)
+      cor: { default: '#00ffff' }, // cor da luz central
+      ceu: { default: 'noite' }, // noite | galaxia | fechado
+      nevoa: { default: 0.015 },
+      corNevoa: { default: '#020818' }
     }
   });
 
@@ -165,6 +173,15 @@
         raioObstaculo: cfg.obstaculo
       });
       rig.components['mover-jogador'].teleportarPara(0, cfg.inicioZ);
+
+      // Céu, névoa e luz de cada mapa
+      const noite = document.querySelector('#ceu-noite');
+      const galaxia = document.querySelector('#ceu-galaxia');
+      if (noite) noite.object3D.visible = cfg.ceu === 'noite';
+      if (galaxia) galaxia.object3D.visible = cfg.ceu === 'galaxia';
+      this.el.setAttribute('fog', { color: cfg.corNevoa, density: cfg.nevoa });
+      const luz = document.querySelector('#luz-centro');
+      if (luz) luz.setAttribute('light', 'color', cfg.cor);
 
       this.atual = nome;
       this.el.emit('mapa-mudou', { nome });
