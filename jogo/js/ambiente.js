@@ -85,8 +85,9 @@ AFRAME.registerComponent('galaxia', {
     grupo.add(ceu);
 
     this.espiral = new THREE.Group();
-    this.espiral.position.set(0, 38, -175);
-    this.espiral.rotation.set(1.05, 0, 0.35);
+    // fora do centro: no alto, à esquerda de quem olha para o qubit
+    this.espiral.position.set(-85, 55, -160);
+    this.espiral.rotation.set(1.0, -0.35, 0.6);
     const brilho = this.texturaBrilho();
     this.espiral.add(this.criarEspiral(brilho));
     const nucleo = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -201,6 +202,74 @@ AFRAME.registerComponent('galaxia', {
     const textura = new THREE.CanvasTexture(c);
     textura.colorSpace = THREE.SRGBColorSpace;
     return textura;
+  }
+});
+
+// Nascer do sol atrás do mapa Circuit: céu laranja e amarelo com um sol listrado no horizonte.
+AFRAME.registerComponent('nascer-do-sol', {
+  init: function () {
+    const W = 2048, H = 1024;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d');
+    const ceu = ctx.createLinearGradient(0, 0, 0, H);
+    ceu.addColorStop(0, '#3a0d2e');
+    ceu.addColorStop(0.2, '#a3221f');
+    ceu.addColorStop(0.36, '#ff5a1f');
+    ceu.addColorStop(0.45, '#ff9b2f');
+    ceu.addColorStop(0.5, '#ffe45c');
+    ceu.addColorStop(0.53, '#ff8a2a');
+    ceu.addColorStop(1, '#2a0a12');
+    ctx.fillStyle = ceu;
+    ctx.fillRect(0, 0, W, H);
+
+    // brilho do sol (direção −z fica em u = 0,75 na esfera)
+    const sx = W * 0.75, sy = H * 0.465, r = 95;
+    const brilho = ctx.createRadialGradient(sx, sy, r * 0.5, sx, sy, r * 4.5);
+    brilho.addColorStop(0, 'rgba(255, 236, 120, 0.85)');
+    brilho.addColorStop(1, 'rgba(255, 140, 40, 0)');
+    ctx.fillStyle = brilho;
+    ctx.fillRect(0, 0, W, H);
+
+    // nuvens finas e compridas
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 60; i++) {
+      const y = H * (0.28 + Math.random() * 0.17);
+      const x = Math.random() * W, l = 120 + Math.random() * 380, a = 1.5 + Math.random() * 5;
+      ctx.fillStyle = `rgba(255, ${150 + Math.random() * 80 | 0}, 80, ${0.05 + Math.random() * 0.1})`;
+      for (const dx of [-W, 0, W]) {
+        ctx.beginPath();
+        ctx.ellipse(x + dx, y, l, a, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    // sol com faixas horizontais na metade de baixo
+    const sol = ctx.createLinearGradient(0, sy - r, 0, sy + r);
+    sol.addColorStop(0, '#fff6a8');
+    sol.addColorStop(0.5, '#ffd23a');
+    sol.addColorStop(1, '#ff7a1a');
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = sol;
+    ctx.fillRect(sx - r, sy - r, r * 2, r * 2);
+    ctx.globalCompositeOperation = 'destination-out';
+    for (let k = 0; k < 6; k++) {
+      const y = sy + r * (0.1 + k * 0.16);
+      ctx.fillRect(sx - r, y, r * 2, 3 + k * 2.2);
+    }
+    ctx.restore();
+
+    const textura = new THREE.CanvasTexture(c);
+    textura.colorSpace = THREE.SRGBColorSpace;
+    this.el.setObject3D('mesh', new THREE.Mesh(
+      new THREE.SphereGeometry(420, 48, 24),
+      new THREE.MeshBasicMaterial({ map: textura, side: THREE.BackSide, fog: false, depthWrite: false })
+    ));
   }
 });
 

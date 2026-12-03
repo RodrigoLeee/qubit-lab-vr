@@ -21,11 +21,11 @@
 
       <!-- Modelos feitos no Blender (assets-fonte/scripts/itens_quantico.py) -->
       <a-assets>
-        <a-asset-item id="modelo-pelucia" src="assets/models/pelucia.glb"></a-asset-item>
+        <a-asset-item id="modelo-girafa" src="assets/models/pelucia-girafa.glb"></a-asset-item>
         <a-asset-item id="modelo-esfera-esponja" src="assets/models/esfera-esponja.glb"></a-asset-item>
       </a-assets>
 
-      <!-- Céu azul escuro de noite (Menu e Circuit) -->
+      <!-- Céu azul escuro de noite (Menu) -->
       <a-entity id="ceu-noite">
         <a-sky color="#071640" material="fog: false"></a-sky>
         <a-entity estrelas></a-entity>
@@ -33,6 +33,9 @@
 
       <!-- Galáxia roxa e rosa atrás do mapa Qubit -->
       <a-entity id="ceu-galaxia" galaxia visible="false"></a-entity>
+
+      <!-- Nascer do sol laranja e amarelo atrás do mapa Circuit -->
+      <a-entity id="ceu-sol" nascer-do-sol visible="false"></a-entity>
 
       <!-- Luz fraca de noite + brilho ciano vindo do centro -->
       <a-entity light="type: ambient; color: #3a4a80; intensity: 0.5"></a-entity>
@@ -65,11 +68,11 @@
         <a-entity nevoa-baixa="tamanho: 39; cor: #6f9dff"></a-entity>
         <a-entity light="type: hemisphere; color: #b8d4ff; groundColor: #1a2a5a; intensity: 1.4"></a-entity>
 
-        <!-- Itens no chão para pegar: pelúcia de borracha e esfera-esponja com ponteiro -->
-        <a-entity class="interagivel" pegavel gltf-model="#modelo-pelucia"
-                  position="-1.6 0 -0.6" rotation="0 25 0"></a-entity>
+        <!-- Itens no chão para pegar: girafa de borracha e esfera-esponja com ponteiro -->
+        <a-entity class="interagivel" pegavel gltf-model="#modelo-girafa"
+                  position="-1.6 0 -0.6" rotation="0 25 0" scale="1.3 1.3 1.3"></a-entity>
         <a-entity class="interagivel" pegavel gltf-model="#modelo-esfera-esponja"
-                  position="1.6 0 -0.6" rotation="0 -20 0"></a-entity>
+                  position="1.6 0 -0.6" rotation="0 -20 0" scale="1.3 1.3 1.3"></a-entity>
         <a-entity botao-neon="texto: QUÂNTICO; subtexto: Superposição · Medição · Emaranhamento; largura: 3.4; altura: 0.8; tamanhoTexto: 0.45"
                   position="0 4.6 -9"></a-entity>
 
@@ -151,7 +154,7 @@
                   botao-neon="texto: SAIR DO VR; largura: 1.2; altura: 0.5; tamanhoTexto: 0.42; cor: #ff2bd6; acao: sair-vr"></a-entity>      </a-entity>
 
       <!-- ===== Mapa: Circuit (plataforma grande) ===== -->
-      <a-entity mapa="nome: circuit; tamanho: 40; inicioZ: 3; cor: #ffe600">
+      <a-entity mapa="nome: circuit; tamanho: 40; inicioZ: 3; cor: #ffe600; ceu: sol; nevoa: 0.02; corNevoa: #ff8a3a">
         <a-entity plataforma-neon="tamanho: 40; cor: #ffe600"></a-entity>
         <a-entity botao-neon="texto: CIRCUIT; subtexto: Montar circuitos quânticos — em construção; largura: 3.4; altura: 1.1; tamanhoTexto: 0.4; cor: #ffe600"
                   position="0 2.4 -3"></a-entity>
