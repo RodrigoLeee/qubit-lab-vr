@@ -24,7 +24,6 @@
       <!-- Modelos feitos no Blender (assets-fonte/scripts/itens_quantico.py) -->
       <a-assets>
         <a-asset-item id="modelo-girafa" src="assets/models/pelucia-girafa.glb"></a-asset-item>
-        <a-asset-item id="modelo-esfera-esponja" src="assets/models/esfera-esponja.glb"></a-asset-item>
         <a-asset-item id="modelo-nave" src="assets/models/nave-menu.glb"></a-asset-item>
         <a-asset-item id="modelo-porta" src="assets/models/porta-nave.glb"></a-asset-item>
       </a-assets>
@@ -107,7 +106,7 @@
                     botao-neon="texto: Superposição; largura: 1.9; altura: 0.36; tamanhoTexto: 0.5"></a-entity>
           <a-entity superposicao-girafa="painel: #painel-sup; prefixo: sup-"></a-entity>
           <a-entity class="botao" position="0 0.75 0.5"
-                    botao-neon="texto: Preparar; largura: 0.95; altura: 0.34; acao: sup-preparar"></a-entity>
+                    botao-neon="texto: Embaralhar; largura: 1.05; altura: 0.34; acao: sup-embaralhar"></a-entity>
           <a-entity id="painel-sup" painel-texto="largura: 1.9; altura: 1.55" position="-1.75 1.6 0.4" rotation="0 35 0"></a-entity>
         </a-entity>
 
@@ -115,11 +114,9 @@
         <a-entity data-fenomeno="medicao" position="0 0 0.7">
           <a-entity position="0 2.45 0"
                     botao-neon="texto: Medição; largura: 1.9; altura: 0.36; tamanhoTexto: 0.5"></a-entity>
-          <a-entity medicao-esfera="painel: #painel-med; prefixo: med-; pCima: 0.7"></a-entity>
-          <a-entity class="botao" position="-0.5 0.75 0.5"
-                    botao-neon="texto: Medir 20×; largura: 0.9; altura: 0.34; acao: med-repetir"></a-entity>
-          <a-entity class="botao" position="0.5 0.75 0.5"
-                    botao-neon="texto: Zerar; largura: 0.9; altura: 0.34; acao: med-zerar"></a-entity>
+          <a-entity medicao-esfera="painel: #painel-med; prefixo: med-"></a-entity>
+          <a-entity class="botao" position="0 0.75 0.5"
+                    botao-neon="texto: Nova esfera; largura: 1.05; altura: 0.34; acao: med-nova"></a-entity>
           <a-entity id="painel-med" painel-texto="largura: 1.9; altura: 1.55" position="-1.75 1.6 0.4" rotation="0 35 0"></a-entity>
         </a-entity>
 
