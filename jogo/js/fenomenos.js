@@ -83,7 +83,7 @@
 
   // ---------- Painel de texto com quebra de linha ----------
   AFRAME.registerComponent('painel-texto', {
-    schema: { largura: { default: 1.6 }, altura: { default: 1.1 } },
+    schema: { largura: { default: 1.6 }, altura: { default: 1.1 }, tamanhoTexto: { default: 32 } },
     init: function () {
       this.canvas = document.createElement('canvas');
       this.canvas.width = 1024;
@@ -117,7 +117,9 @@
       ctx.fillText(titulo, m, m);
 
       ctx.fillStyle = '#E6FBFF';
-      ctx.font = `32px ${FONTE}`;
+      const tam = this.data.tamanhoTexto;
+      const passo = Math.round(tam * 1.38);
+      ctx.font = `${tam}px ${FONTE}`;
       let y = m + 80;
       paragrafos.forEach((p) => {
         let linha = '';
@@ -125,13 +127,13 @@
           const teste = linha ? `${linha} ${palavra}` : palavra;
           if (ctx.measureText(teste).width > W - 2 * m) {
             ctx.fillText(linha, m, y);
-            y += 44;
+            y += passo;
             linha = palavra;
           } else {
             linha = teste;
           }
         });
-        if (linha) { ctx.fillText(linha, m, y); y += 44; }
+        if (linha) { ctx.fillText(linha, m, y); y += passo; }
         y += 18;
       });
       this.textura.needsUpdate = true;
@@ -235,11 +237,9 @@
   // a correlação continua, a qualquer distância. Depois de medir, os resultados são opostos
   // e as girafas passam a girar em sentidos contrários.
   const META_EMA = 3;
+  // Texto fixo do painel (também usado na narração): teoria geral, sem instruções.
   const TEXTO_EMARANHAMENTO = [
-    'Dois sistemas quânticos estão emaranhados quando não dá para descrever um sem o outro: o estado é do par, não de cada parte. Medir uma parte define, na hora, o resultado da outra.',
-    'As duas girafas formam esse par. Segure uma com o controle (gatilho ou botão lateral) e gire: a outra gira do mesmo jeito. Leve uma para longe: a correlação continua, a qualquer distância.',
-    'Ao medir, cada cabeça aponta para cima ou para baixo, ao acaso, mas sempre opostas. A partir daí a ligação fica invertida: gire uma e a outra gira ao contrário. Nada viaja entre elas, por isso não dá para mandar mensagens assim.',
-    `Desafio: separe as girafas ${META_EMA} m ou mais, uma em cada mão, sem soltar a ligação.`
+    'Duas partículas emaranhadas funcionam como um time: o que acontece com uma está ligado à outra, mesmo muito longe. Ao medir as duas, os resultados combinam sempre, como as girafas que apontam para lados opostos. Mas cada resultado é sorte, então não dá para usar isso para mandar mensagens.'
   ];
 
   AFRAME.registerComponent('girafas-emaranhadas', {
@@ -325,13 +325,7 @@
     },
 
     atualizarPainel: function () {
-      const estado = this.medido
-        ? `Agora: medidas. A ${this.medido.a} · B ${this.medido.b}. Gire uma: a outra gira ao contrário. Use "Reiniciar" para emaranhar de novo.`
-        : 'Agora: emaranhadas. Gire uma e veja a outra.';
-      const recorde = this.recorde
-        ? `Maior distância: ${this.recorde.toFixed(1).replace('.', ',')} m${this.desafio ? ' · desafio cumprido!' : ''}.`
-        : '';
-      mostrarPainel(this.data.painel, 'Emaranhamento', TEXTO_EMARANHAMENTO.concat([estado, recorde].filter(Boolean)));
+      mostrarPainel(this.data.painel, 'Emaranhamento', TEXTO_EMARANHAMENTO);
     },
 
     tick: function (tempo, dt) {
@@ -495,11 +489,9 @@
   }
 
   // ---------- Superposição: adivinhe onde a girafa vai aparecer ----------
+  // Texto fixo do painel (também usado na narração): teoria geral, sem instruções.
   const TEXTO_SUPERPOSICAO = [
-    'Na física quântica, antes de ser medida, uma partícula (um átomo, um elétron) não tem posição definida. Ela está numa superposição: uma combinação de todas as posições possíveis, cada uma com uma amplitude.',
-    'As girafas transparentes são uma só girafa nessa superposição. A porcentagem de cada uma é a chance de encontrá-la ali: o quadrado da amplitude (regra de Born).',
-    'Medir faz a superposição colapsar: a girafa aparece inteira em um único lugar, escolhido ao acaso segundo essas chances.',
-    'Jogo: aponte para a girafa onde você acha que ela vai aparecer e aperte o gatilho. Isso é a sua aposta e a medição. Acerte 5 vezes. "Embaralhar" cria uma nova superposição.'
+    'Na física quântica, uma partícula pode estar em várias situações ao mesmo tempo, como a girafa que está nos três lugares de uma vez. Isso é a superposição. Só quando alguém mede é que ela "escolhe" um lugar, e cada lugar tem uma chance diferente de ser o escolhido.'
   ];
   const CHANCES = [[0.6, 0.3, 0.1], [0.5, 0.3, 0.2], [0.7, 0.2, 0.1], [0.45, 0.45, 0.1], [0.4, 0.35, 0.25]];
   const META_SUP = 5;
@@ -627,15 +619,7 @@
       const meta = this.acertos >= META_SUP ? ' · meta cumprida' : ` · meta ${META_SUP}`;
       this.placar.userData.escrever(`Acertos ${this.acertos} de ${this.rodadas}${meta}`,
         this.acertos >= META_SUP ? '#ffd84a' : '#E6FBFF');
-      const lugares = ['à esquerda', 'no meio', 'à direita'];
-      const estado = this.resultado === null
-        ? 'Agora: em superposição nas três posições. Faça a sua aposta.'
-        : `Medida: a girafa apareceu ${lugares[this.resultado]}. ${this.aposta === this.resultado ? 'Você acertou!' : 'Você apostou em outro lugar.'}`;
-      const total = this.contagem.reduce((a, b) => a + b, 0);
-      const contas = total
-        ? `Nesta superposição: esquerda ${this.contagem[0]} · meio ${this.contagem[1]} · direita ${this.contagem[2]} (de ${total}). Dica: apostar na maior chance acerta mais vezes, mas nunca sempre.`
-        : '';
-      mostrarPainel(this.data.painel, 'Superposição', TEXTO_SUPERPOSICAO.concat([estado, contas].filter(Boolean)));
+      mostrarPainel(this.data.painel, 'Superposição', TEXTO_SUPERPOSICAO);
     },
 
     tick: function (tempo, dt) {
@@ -662,11 +646,9 @@
   // ---------- Medição: esfera de metal com uma seta neon (spin) ----------
   // Pegar a esfera é medir: a seta trava em ↑ ou ↓. Ao soltar, ela volta ao suporte e é
   // preparada de novo no mesmo estado. A chance de ↑ é secreta: o jogo é descobri-la.
+  // Texto fixo do painel (também usado na narração): teoria geral, sem instruções.
   const TEXTO_MEDICAO = [
-    'Medir um sistema quântico obriga o resultado a ser um dos valores possíveis. A seta da esfera representa o spin: antes de medir, ela não aponta para lugar nenhum definido, está em superposição de ↑ e ↓.',
-    'A regra de Born dá a chance de cada resultado. Cada medição isolada é imprevisível; só a repetição revela as probabilidades.',
-    'Depois de medido, o estado colapsa: o resultado fica fixo até o sistema ser preparado outra vez.',
-    'Jogo: esta esfera tem uma chance secreta de dar ↑. Pegue a esfera para medir; ao soltar, ela volta e é preparada de novo. Depois de 10 medições, o segredo é revelado: o seu histograma chegou perto?'
+    'Medir um sistema quântico muda o sistema. Antes da medição, o resultado não está decidido: existem só chances, como 70% de dar para cima e 30% de dar para baixo. Ao medir, sai um único resultado, e ele fica fixo. Uma medição sozinha é sorte; repetindo muitas vezes, aparecem as chances.'
   ];
   const SEGREDOS = [0.2, 0.3, 0.5, 0.7, 0.8, 0.9];
   const META_MED = 10;
@@ -833,14 +815,7 @@
         revelado ? `Segredo: ↑ ${pct(this.segredo)}` : `Medições ${total} de ${META_MED}`,
         revelado ? '#ffd84a' : '#E6FBFF'
       );
-      let estado = 'Nenhuma medição ainda. Pegue a esfera!';
-      if (total) estado = `Medições: ↑ ${cima} (${pct(cima / total)}) · ↓ ${baixo} (${pct(baixo / total)}), de ${total}.`;
-      if (revelado) {
-        estado += ` A chance secreta era ↑ ${pct(this.segredo)} · ↓ ${pct(1 - this.segredo)}. Quanto mais medições, mais perto o histograma chega dela. Use "Nova esfera" para outro segredo.`;
-      } else if (total) {
-        estado += ` Faltam ${META_MED - total} para revelar o segredo.`;
-      }
-      mostrarPainel(this.data.painel, 'Medição', TEXTO_MEDICAO.concat([estado]));
+      mostrarPainel(this.data.painel, 'Medição', TEXTO_MEDICAO);
     },
 
     tick: function (tempo, dt) {
