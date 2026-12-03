@@ -389,114 +389,125 @@
     }
   });
 
-  // Painel com a matemática do estado, sempre virado para o jogador.
+  // Painel da barra da direita: o que acontece ao girar o qubit, em linguagem simples.
+  // Mostra a chance de medir 0 ou 1, o estado conhecido mais próximo e o desafio.
   AFRAME.registerComponent('painel-qubit', {
-    schema: { qubit: { type: 'selector' }, largura: { default: 1.1 } },
+    schema: {
+      qubit: { type: 'selector' },
+      largura: { default: 0.62 },
+      altura: { default: 0.62 },
+      cor: { default: '#ff2bd6' }
+    },
 
     init: function () {
       this.canvas = document.createElement('canvas');
       this.canvas.width = 1024;
-      this.canvas.height = 640;
+      this.canvas.height = Math.round(1024 * this.data.altura / this.data.largura);
       this.ctx = this.canvas.getContext('2d');
       this.textura = new THREE.CanvasTexture(this.canvas);
       this.textura.colorSpace = THREE.SRGBColorSpace;
-
-      const altura = this.data.largura * (this.canvas.height / this.canvas.width);
-      const malha = new THREE.Mesh(
-        new THREE.PlaneGeometry(this.data.largura, altura),
+      this.el.setObject3D('mesh', new THREE.Mesh(
+        new THREE.PlaneGeometry(this.data.largura, this.data.altura),
         new THREE.MeshBasicMaterial({ map: this.textura, transparent: true, fog: false, side: THREE.DoubleSide })
-      );
-      this.el.setObject3D('mesh', malha);
-
-      this.alvoOlhar = new THREE.Vector3();
+      ));
       this.data.qubit.addEventListener('qubit-mudou', (e) => this.desenhar(e.detail));
       const q = this.data.qubit.components.qubit;
-      if (q) q.emitirEstado(null);
-    },
-
-    tick: function () {
-      const camera = this.el.sceneEl.camera;
-      if (!camera) return;
-      camera.getWorldPosition(this.alvoOlhar);
-      const pos = new THREE.Vector3();
-      this.el.object3D.getWorldPosition(pos);
-      this.alvoOlhar.y = pos.y;
-      this.el.object3D.lookAt(this.alvoOlhar);
+      if (q) q.atualizar();
     },
 
     desenhar: function (estado) {
       const { ctx, canvas } = this;
       const W = canvas.width, H = canvas.height;
-      const { theta, phi } = estado;
-      const alfa = Math.cos(theta / 2);
-      const s = Math.sin(theta / 2);
-      const betaRe = s * Math.cos(phi);
-      const betaIm = s * Math.sin(phi);
-      const p0 = alfa * alfa;
-      const p1 = 1 - p0;
+      const cor = this.data.cor;
+      const claro = '#ffc2f2';
       const fonte = '"Segoe UI", "Cambria Math", "Segoe UI Symbol", sans-serif';
-      const f = (n) => n.toFixed(3);
+      const p0 = Math.cos(estado.theta / 2) ** 2;
+      const chances = [['0', Math.round(p0 * 100)], ['1', 100 - Math.round(p0 * 100)]];
 
+      // fundo no mesmo estilo dos botões neon
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(3, 10, 30, 0.82)';
-      ctx.strokeStyle = '#00ffff';
-      ctx.lineWidth = 4;
+      ctx.save();
+      ctx.shadowColor = cor;
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = 'rgba(20, 2, 30, 0.85)';
+      ctx.strokeStyle = cor;
+      ctx.lineWidth = 9;
       ctx.beginPath();
-      ctx.roundRect(4, 4, W - 8, H - 8, 24);
+      ctx.roundRect(16, 16, W - 32, H - 32, 60);
       ctx.fill();
       ctx.stroke();
+      ctx.restore();
 
-      ctx.textBaseline = 'top';
-      ctx.fillStyle = '#00ffff';
-      ctx.font = `bold 40px ${fonte}`;
-      ctx.fillText('Qubit — esfera de Bloch', 40, 30);
+      const m = 70;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
 
-      ctx.fillStyle = '#e6fbff';
-      ctx.font = `34px ${fonte}`;
-      ctx.fillText('|ψ⟩ = cos(θ/2)|0⟩ + e^(iφ)·sin(θ/2)|1⟩', 40, 95);
-
-      ctx.font = `bold 38px ${fonte}`;
-      ctx.fillStyle = '#ff3df2';
-      ctx.fillText(`θ = ${(theta / GRAU).toFixed(1)}°`, 40, 160);
-      ctx.fillStyle = '#ffd23d';
-      ctx.fillText(`φ = ${(phi / GRAU).toFixed(1)}°`, 340, 160);
-
-      ctx.fillStyle = '#e6fbff';
-      ctx.font = `32px ${fonte}`;
-      ctx.fillText(`α = ${f(alfa)}`, 40, 220);
-      const sinal = betaIm < 0 ? '−' : '+';
-      ctx.fillText(`β = ${f(betaRe)} ${sinal} ${f(Math.abs(betaIm))}i`, 340, 220);
-
-      // Barras de probabilidade.
-      const barras = [['P(0)', p0, '#00ffff'], ['P(1)', p1, '#ff3df2']];
-      barras.forEach(([rotulo, p, cor], i) => {
-        const y = 285 + i * 60;
-        ctx.fillStyle = '#e6fbff';
-        ctx.font = `30px ${fonte}`;
-        ctx.fillText(rotulo, 40, y + 4);
-        ctx.fillStyle = 'rgba(255,255,255,0.12)';
-        ctx.fillRect(150, y, 640, 40);
-        ctx.fillStyle = cor;
-        ctx.fillRect(150, y, 640 * p, 40);
-        ctx.fillStyle = '#e6fbff';
-        ctx.fillText(`${(p * 100).toFixed(1)}%`, 810, y + 4);
+      // chance de cada resultado ao medir
+      ctx.fillStyle = claro;
+      ctx.font = `bold 58px ${fonte}`;
+      ctx.fillText('Chance ao medir', m, 95);
+      chances.forEach(([nome, p], i) => {
+        const y = 190 + i * 100;
+        const x0 = m + 90, larg = W - 2 * m - 90 - 170;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold 64px ${fonte}`;
+        ctx.fillText(nome, m + 10, y);
+        ctx.fillStyle = 'rgba(255, 43, 214, 0.18)';
+        ctx.beginPath();
+        ctx.roundRect(x0, y - 32, larg, 64, 32);
+        ctx.fill();
+        if (p > 0) {
+          ctx.save();
+          ctx.shadowColor = cor;
+          ctx.shadowBlur = 20;
+          ctx.fillStyle = i ? claro : cor;
+          ctx.beginPath();
+          ctx.roundRect(x0, y - 32, Math.max(64, larg * p / 100), 64, 32);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold 60px ${fonte}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(`${p}%`, W - m, y);
+        ctx.textAlign = 'left';
       });
 
-      ctx.font = `bold 34px ${fonte}`;
-      ctx.fillStyle = estado.proximo ? '#7dff9b' : '#6c86a8';
-      ctx.fillText(`Estado: ${estado.proximo || '—'}`, 40, 420);
+      // separador
+      ctx.strokeStyle = 'rgba(255, 43, 214, 0.45)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(m, 375);
+      ctx.lineTo(W - m, 375);
+      ctx.stroke();
 
-      if (estado.encontrado) {
-        ctx.fillStyle = '#7dff9b';
-        ctx.fillText(`Encontrou ${estado.alvo}!`, 40, 480);
-      } else {
-        ctx.fillStyle = '#ffd23d';
-        ctx.fillText(`Desafio: encontre ${estado.alvo}`, 40, 480);
-      }
+      // estado mais próximo
+      ctx.fillStyle = claro;
+      ctx.font = `bold 58px ${fonte}`;
+      ctx.fillText('Estado', m, 450);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = estado.proximo ? '#ffffff' : 'rgba(255, 194, 242, 0.6)';
+      ctx.font = `bold ${estado.proximo ? 72 : 52}px ${fonte}`;
+      ctx.fillText(estado.proximo || 'entre estados', W - m, 450);
+      ctx.textAlign = 'left';
 
-      ctx.fillStyle = '#8fb3d9';
-      ctx.font = `26px ${fonte}`;
-      ctx.fillText('Gire o qubit: aponte o controle e segure o gatilho (no PC, arraste com o mouse)', 40, 560);
+      // desafio
+      const y = 600;
+      ctx.save();
+      ctx.shadowColor = estado.encontrado ? '#ffd84a' : cor;
+      ctx.shadowBlur = 24;
+      ctx.fillStyle = estado.encontrado ? 'rgba(255, 216, 74, 0.2)' : 'rgba(255, 43, 214, 0.2)';
+      ctx.strokeStyle = estado.encontrado ? '#ffd84a' : cor;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.roundRect(m - 10, y - 62, W - 2 * m + 20, 124, 40);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = estado.encontrado ? '#ffd84a' : '#ffffff';
+      ctx.font = `bold 60px ${fonte}`;
+      ctx.fillText(estado.encontrado ? `Encontrou ${estado.alvo}!` : `Desafio: encontre ${estado.alvo}`, W / 2, y);
 
       this.textura.needsUpdate = true;
     }
