@@ -26,7 +26,7 @@
         <a-asset-item id="modelo-girafa" src="assets/models/pelucia-girafa.glb"></a-asset-item>
         <a-asset-item id="modelo-esfera-esponja" src="assets/models/esfera-esponja.glb"></a-asset-item>
         <a-asset-item id="modelo-nave" src="assets/models/nave-menu.glb"></a-asset-item>
-        <a-asset-item id="modelo-porta" src="assets/models/porta-neon.glb"></a-asset-item>
+        <a-asset-item id="modelo-porta" src="assets/models/porta-nave.glb"></a-asset-item>
       </a-assets>
 
       <!-- Espaço visto da nave do menu: estrelas em volta e a Terra ao longe, pela janela -->
@@ -56,19 +56,19 @@
         <a-entity light="type: directional; color: #fff4e0; intensity: 1.6" position="3 1 1"></a-entity>
 
         <a-entity class="botao" porta-mapa="destino: quantico" gltf-model="#modelo-porta"
-                  position="-4.82 0 0" rotation="0 90 0" scale="0.85 0.85 0.85">
-          <a-entity botao-neon="texto: 1. Quântico; largura: 1.5; altura: 0.34; tamanhoTexto: 0.55"
-                    position="0 3.0 0.15"></a-entity>
+                  position="-4.82 0 0" rotation="0 90 0">
+          <a-entity botao-neon="texto: 1. Quântico; largura: 1.1; altura: 0.26; tamanhoTexto: 0.55; cor: #e8eef5"
+                    position="0 2.375 0.17"></a-entity>
         </a-entity>
         <a-entity class="botao" porta-mapa="destino: qubit" gltf-model="#modelo-porta"
-                  position="0 0 4.82" rotation="0 180 0" scale="0.85 0.85 0.85">
-          <a-entity botao-neon="texto: 2. Qubit; largura: 1.5; altura: 0.34; tamanhoTexto: 0.55; cor: #ff2bd6"
-                    position="0 3.0 0.15"></a-entity>
+                  position="0 0 4.82" rotation="0 180 0">
+          <a-entity botao-neon="texto: 2. Qubit; largura: 1.1; altura: 0.26; tamanhoTexto: 0.55; cor: #e8eef5"
+                    position="0 2.375 0.17"></a-entity>
         </a-entity>
         <a-entity class="botao" porta-mapa="destino: circuit" gltf-model="#modelo-porta"
-                  position="4.82 0 0" rotation="0 -90 0" scale="0.85 0.85 0.85">
-          <a-entity botao-neon="texto: 3. Circuit; largura: 1.5; altura: 0.34; tamanhoTexto: 0.55; cor: #ffe600"
-                    position="0 3.0 0.15"></a-entity>
+                  position="4.82 0 0" rotation="0 -90 0">
+          <a-entity botao-neon="texto: 3. Circuit; largura: 1.1; altura: 0.26; tamanhoTexto: 0.55; cor: #e8eef5"
+                    position="0 2.375 0.17"></a-entity>
         </a-entity>
 
         <!-- Console embaixo da janela -->
