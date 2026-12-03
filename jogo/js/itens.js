@@ -40,7 +40,7 @@ AFRAME.registerComponent('pegavel', {
     this.eventoSoltar = eventoSoltar || 'mouseup';
     cursor.addEventListener(this.eventoSoltar, this.aoSoltar);
     QL.vibrar(cursor, 0.5, 40);
-    this.el.emit('item-pego');
+    this.el.emit('item-pego', { cursorEl: cursor });
   },
 
   soltar: function () {
