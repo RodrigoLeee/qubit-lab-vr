@@ -31,6 +31,14 @@ jobs:
       - name: Configurar o Pages
         uses: actions/configure-pages@v5
 
+      # Põe a versão (commit) nos links de scripts e modelos, para o navegador
+      # (e o do Quest) não usar uma cópia antiga depois de uma publicação.
+      - name: Marcar a versão nos links
+        run: |
+          v="${GITHUB_SHA::8}"
+          sed -i -E "s#(src=\"(js|assets)/[^\"?]+\.(js|glb|png|jpg))\"#\1?v=$v\"#g" jogo/*.html
+          grep -o 'src="[^"]*?v=[^"]*"' jogo/index.html | head -3
+
       - name: Empacotar a pasta do jogo
         uses: actions/upload-pages-artifact@v3
         with:
