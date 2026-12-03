@@ -223,6 +223,159 @@
     }
   });
 
+  // ---------- Emaranhamento com duas girafas ----------
+  // Gira uma girafa e a outra gira igual. Cada uma pode ser puxada para longe com uma mão:
+  // a correlação continua, a qualquer distância. Medir quebra o emaranhamento.
+  const TEXTOS_GIRAFAS = {
+    antes: {
+      titulo: 'Girafas emaranhadas',
+      corpo: [
+        'Pegue uma girafa e gire: a outra gira junto, do mesmo jeito. As duas formam um único sistema.',
+        'Puxe uma para cada lado, com uma mão em cada girafa: a correlação continua, não importa a distância.',
+        'Aperte "Medir" para ver para onde cada cabeça aponta.'
+      ]
+    },
+    depois: (a, b) => ({
+      titulo: `Medição: A ${a} · B ${b}`,
+      corpo: [
+        `A girafa A ficou com a cabeça ${a === '↑' ? 'para cima' : 'para baixo'} e a B, ${b === '↑' ? 'para cima' : 'para baixo'}: os resultados saem sempre opostos.`,
+        'Cada resultado, sozinho, é aleatório. A medição quebra o emaranhamento: agora girar uma não mexe mais na outra.',
+        'Nada viaja de uma girafa para a outra; por isso o emaranhamento não envia mensagens. Use "Reiniciar" para emaranhar de novo.'
+      ]
+    })
+  };
+
+  AFRAME.registerComponent('girafas-emaranhadas', {
+    schema: {
+      painel: { type: 'selector' }, prefixo: { default: 'ema-' },
+      modelo: { default: '#modelo-girafa' }, distancia: { default: 1.1 }, altura: { default: 1.5 },
+      escala: { default: 1.6 }
+    },
+
+    init: function () {
+      const d = this.data.distancia / 2;
+      this.inicio = [new THREE.Vector3(-d, this.data.altura, 0), new THREE.Vector3(d, this.data.altura, 0)];
+      this.girafas = this.inicio.map((pos, i) => {
+        const el = document.createElement('a-entity');
+        el.classList.add('interagivel');
+        el.setAttribute('pegavel', 'cair: false; distancia: 0.9');
+        el.object3D.position.copy(pos);
+        el.object3D.scale.setScalar(this.data.escala);
+        const modelo = document.createElement('a-entity');
+        modelo.setAttribute('gltf-model', this.data.modelo);
+        modelo.setAttribute('position', '0 -0.26 0'); // pivô no meio da girafa
+        el.appendChild(modelo);
+        this.el.appendChild(el);
+        const nome = rotulo(i ? 'Girafa B' : 'Girafa A', '#E6FBFF', 0.07);
+        nome.position.set(0, 0.36, 0);
+        el.object3D.add(nome);
+        return el;
+      });
+
+      this.feixe = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
+        new THREE.LineDashedMaterial({ color: MAGENTA, dashSize: 0.06, gapSize: 0.04, transparent: true, opacity: 0.8, fog: false })
+      );
+      this.el.object3D.add(this.feixe);
+      this.legenda = rotulo('', '#E6FBFF', 0.08);
+      this.el.object3D.add(this.legenda);
+      this.distanciaEscrita = -1;
+
+      this.q = [new THREE.Quaternion(), new THREE.Quaternion()];
+      this.qAntes = [new THREE.Quaternion(), new THREE.Quaternion()];
+      this.qPai = new THREE.Quaternion();
+      this.giro = new THREE.Quaternion();
+      this.p = [new THREE.Vector3(), new THREE.Vector3()];
+
+      this.medido = null;
+      this.painelAberto = false;
+      ouvirAcoes(this, this.data.prefixo, { explicar: this.alternarPainel, medir: this.medir, reiniciar: this.reiniciar });
+    },
+
+    // Coloca a girafa com a orientação 'q' no mundo, qualquer que seja o pai (mão, câmera ou palco).
+    orientar: function (el, q) {
+      const obj = el.object3D;
+      obj.parent.getWorldQuaternion(this.qPai);
+      obj.quaternion.copy(this.qPai.invert().multiply(q));
+    },
+
+    medir: function () {
+      if (this.medido) return;
+      const aCima = Math.random() < 0.5;
+      this.medido = { a: aCima ? '↑' : '↓', b: aCima ? '↓' : '↑' };
+      const de = (cima) => new THREE.Quaternion().setFromEuler(new THREE.Euler(cima ? 0 : Math.PI, 0, 0));
+      this.orientar(this.girafas[0], de(aCima));
+      this.orientar(this.girafas[1], de(!aCima));
+      this.atualizarPainel();
+    },
+
+    reiniciar: function () {
+      this.medido = null;
+      this.girafas.forEach((el, i) => {
+        const peg = el.components.pegavel;
+        if (peg && peg.cursor) peg.soltar();
+        el.object3D.position.copy(this.inicio[i]);
+        el.object3D.quaternion.identity();
+      });
+      this.atualizarPainel();
+    },
+
+    alternarPainel: function () {
+      this.painelAberto = !this.painelAberto;
+      this.atualizarPainel();
+    },
+
+    atualizarPainel: function () {
+      const painel = this.data.painel && this.data.painel.components['painel-texto'];
+      if (!painel) return;
+      const t = this.medido ? TEXTOS_GIRAFAS.depois(this.medido.a, this.medido.b) : TEXTOS_GIRAFAS.antes;
+      painel.mostrar(this.painelAberto, t.titulo, t.corpo);
+    },
+
+    tick: function (tempo, dt) {
+      if (!QL.visivel(this.el.object3D)) return;
+      const [A, B] = this.girafas;
+      A.object3D.getWorldQuaternion(this.q[0]);
+      B.object3D.getWorldQuaternion(this.q[1]);
+
+      if (!this.medido) {
+        const segura = this.girafas.map((el) => !!(el.components.pegavel && el.components.pegavel.cursor));
+        if (!segura[0] && !segura[1]) {
+          // ninguém segurando: as duas giram juntas, devagar
+          this.giro.setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.4 * Math.min(dt, 50) / 1000);
+          this.q[0].premultiply(this.giro);
+          this.orientar(A, this.q[0]);
+          this.orientar(B, this.q[0]);
+        } else {
+          // quem girou mais neste quadro manda na outra
+          const mexeu = this.q.map((q, i) => (segura[i] ? q.angleTo(this.qAntes[i]) : -1));
+          const fonte = mexeu[0] >= mexeu[1] ? 0 : 1;
+          this.orientar(this.girafas[1 - fonte], this.q[fonte]);
+          this.q[1 - fonte].copy(this.q[fonte]);
+        }
+      }
+      this.qAntes[0].copy(this.q[0]);
+      this.qAntes[1].copy(this.q[1]);
+
+      // feixe e distância entre as duas, no espaço do palco
+      this.p.forEach((v, i) => this.el.object3D.worldToLocal(this.girafas[i].object3D.getWorldPosition(v)));
+      const posicoes = this.feixe.geometry.attributes.position;
+      posicoes.setXYZ(0, this.p[0].x, this.p[0].y, this.p[0].z);
+      posicoes.setXYZ(1, this.p[1].x, this.p[1].y, this.p[1].z);
+      posicoes.needsUpdate = true;
+      this.feixe.computeLineDistances();
+      this.feixe.material.opacity = this.medido ? 0.12 : 0.5 + 0.3 * Math.sin(tempo / 500);
+      this.legenda.position.copy(this.p[0]).lerp(this.p[1], 0.5).add(new THREE.Vector3(0, 0.12, 0));
+      const dist = Math.round(this.p[0].distanceTo(this.p[1]) * 10) / 10;
+      const chave = dist + (this.medido ? 'm' : 'e');
+      if (chave !== this.distanciaEscrita) {
+        this.distanciaEscrita = chave;
+        const txt = `${dist.toFixed(1).replace('.', ',')} m · ${this.medido ? 'medidas' : 'emaranhadas'}`;
+        this.legenda.userData.escrever(txt, this.medido ? '#8fa3b8' : MAGENTA);
+      }
+    }
+  });
+
   // ---------- Lobos de probabilidade (↑ em cima, ↓ embaixo) ----------
   // O tamanho de cada lobo mostra a chance de medir aquele resultado.
   function criarLobos(eletron) {

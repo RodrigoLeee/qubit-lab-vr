@@ -46,7 +46,7 @@
 
     // Redesenha quando o texto muda (por exemplo, placas atualizadas por código).
     update: function (antigo) {
-      if (this.ctx && antigo && (antigo.texto !== this.data.texto || antigo.subtexto !== this.data.subtexto)) {
+      if (this.ctx && antigo && (antigo.texto !== this.data.texto || antigo.subtexto !== this.data.subtexto || antigo.cor !== this.data.cor)) {
         this.desenhar(this.fontes.size > 0);
       }
     },

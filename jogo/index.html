@@ -9,12 +9,13 @@
     <script src="js/menu.js"></script>
     <script src="js/fenomenos.js"></script>
     <script src="js/itens.js"></script>
+    <script src="js/quantico.js"></script>
   </head>
   <body>
     <a-scene renderer="antialias: true"
              fog="type: exponential; color: #020818; density: 0.015"
              cursor="rayOrigin: mouse"
-             raycaster="objects: .interagivel, .botao, .chao"
+             raycaster="objects: .interagivel, .botao"
              mapas="inicial: menu">
 
       <!-- ===== Elementos comuns a todos os mapas ===== -->
@@ -41,10 +42,6 @@
       <a-entity light="type: ambient; color: #3a4a80; intensity: 0.5"></a-entity>
       <a-entity id="luz-centro" light="type: point; color: #00ffff; intensity: 1.2; distance: 12" position="0 0.5 0"></a-entity>
 
-      <!-- Anel que marca o destino ao apontar para o chão -->
-      <a-ring id="marcador-destino" rotation="-90 0 0" radius-inner="0.14" radius-outer="0.2" visible="false"
-              material="color: #00ffff; emissive: #00ffff; emissiveIntensity: 1; side: double; transparent: true; opacity: 0.9"></a-ring>
-
       <!-- ===== Mapa: Menu ===== -->
       <a-entity mapa="nome: menu; tamanho: 10; inicioZ: 2.5">
         <a-entity plataforma-neon="tamanho: 10"></a-entity>
@@ -62,42 +59,54 @@
                   botao-neon="texto: SAIR DO VR; largura: 1.2; altura: 0.5; tamanhoTexto: 0.42; acao: sair-vr"></a-entity>
       </a-entity>
 
-      <!-- ===== Mapa: Quântico (sala fechada, azul, com névoa) ===== -->
-      <a-entity mapa="nome: quantico; tamanho: 40; inicioZ: 3; ceu: fechado; nevoa: 0.05; corNevoa: #0a1d48">
+      <!-- ===== Mapa: Quântico (sala fechada, névoa densa, um fenômeno por vez em foco) ===== -->
+      <a-entity mapa="nome: quantico; tamanho: 40; inicioZ: 3; ceu: fechado; nevoa: 0.15; corNevoa: #071634"
+                foco-fenomenos="inicial: superposicao">
         <a-entity plataforma-neon="tamanho: 40; paredes: true; altura: 7"></a-entity>
         <a-entity nevoa-baixa="tamanho: 39; cor: #6f9dff"></a-entity>
         <a-entity light="type: hemisphere; color: #b8d4ff; groundColor: #1a2a5a; intensity: 1.4"></a-entity>
 
-        <!-- Itens no chão para pegar: girafa de borracha e esfera-esponja com ponteiro -->
-        <a-entity class="interagivel" pegavel gltf-model="#modelo-girafa"
-                  position="-1.6 0 -0.6" rotation="0 25 0" scale="1.3 1.3 1.3"></a-entity>
+        <!-- Esfera-esponja com ponteiro no chão, para pegar -->
         <a-entity class="interagivel" pegavel gltf-model="#modelo-esfera-esponja"
-                  position="1.6 0 -0.6" rotation="0 -20 0" scale="1.3 1.3 1.3"></a-entity>
-        <a-entity botao-neon="texto: QUÂNTICO; subtexto: Superposição · Medição · Emaranhamento; largura: 3.4; altura: 0.8; tamanhoTexto: 0.45"
-                  position="0 4.6 -9"></a-entity>
+                  position="-0.9 0 1.9" rotation="0 -20 0" scale="1.3 1.3 1.3"></a-entity>
 
+        <!-- Barra da direita: escolhe o fenômeno em foco -->
+        <a-entity seguir-camera="x: 1.15; y: 1.3; z: -1.05" rotation="0 -45 0">
+          <a-entity botao-neon="texto: QUÂNTICO; subtexto: Escolha o fenômeno; largura: 0.62; altura: 0.24; tamanhoTexto: 0.42"
+                    position="0 0.5 0"></a-entity>
+          <a-entity class="botao" data-foco="superposicao" position="0 0.27 0"
+                    botao-neon="texto: 1. Superposição; largura: 0.62; altura: 0.17; tamanhoTexto: 0.5; acao: foco:superposicao"></a-entity>
+          <a-entity class="botao" data-foco="medicao" position="0 0.08 0"
+                    botao-neon="texto: 2. Medição; largura: 0.62; altura: 0.17; tamanhoTexto: 0.5; acao: foco:medicao"></a-entity>
+          <a-entity class="botao" data-foco="emaranhamento" position="0 -0.11 0"
+                    botao-neon="texto: 3. Emaranhamento; largura: 0.62; altura: 0.17; tamanhoTexto: 0.5; acao: foco:emaranhamento"></a-entity>
+          <a-entity class="botao" position="-0.16 -0.34 0"
+                    botao-neon="texto: MENU; largura: 0.3; altura: 0.15; tamanhoTexto: 0.5; acao: mapa:menu"></a-entity>
+          <a-entity class="botao" position="0.16 -0.34 0"
+                    botao-neon="texto: SAIR DO VR; largura: 0.3; altura: 0.15; tamanhoTexto: 0.42; acao: sair-vr"></a-entity>
+        </a-entity>
 
-        <!-- Estação 1: superposição (à esquerda) -->
-        <a-entity position="-5 0 -3.5" rotation="0 35 0">
-          <a-entity position="0 2.55 0"
-                    botao-neon="texto: 1. Superposição; largura: 1.9; altura: 0.36; tamanhoTexto: 0.5"></a-entity>
+        <!-- Fenômeno 1: superposição -->
+        <a-entity data-fenomeno="superposicao" position="0 0 0.7">
+          <a-entity position="0 2.45 0"
+                    botao-neon="texto: Superposição; largura: 1.9; altura: 0.36; tamanhoTexto: 0.5"></a-entity>
           <a-entity id="placa-sup" position="0 0.62 0.5"
                     botao-neon="texto: —; subtexto: —; largura: 1.6; altura: 0.34; tamanhoTexto: 0.32"></a-entity>
-          <a-entity estacao-superposicao="painel: #painel-sup; placa: #placa-sup; prefixo: sup-" position="0 1.7 0"></a-entity>
+          <a-entity estacao-superposicao="painel: #painel-sup; placa: #placa-sup; prefixo: sup-" position="0 1.65 0"></a-entity>
           <a-entity class="botao" position="-0.55 1.0 0.5"
                     botao-neon="texto: Mudar estado; largura: 1.0; altura: 0.36; acao: sup-mudar"></a-entity>
           <a-entity class="botao" position="0.55 1.0 0.5"
                     botao-neon="texto: Explicar; largura: 1.0; altura: 0.36; acao: sup-explicar"></a-entity>
-          <a-entity id="painel-sup" painel-texto="largura: 1.7; altura: 1.15" position="0 3.35 0"></a-entity>
+          <a-entity id="painel-sup" painel-texto="largura: 1.7; altura: 1.15" position="-1.55 1.75 0.3" rotation="0 30 0"></a-entity>
         </a-entity>
 
-        <!-- Estação 2: medição (ao centro) -->
-        <a-entity position="0 0 -5.5">
-          <a-entity position="0 2.55 0"
-                    botao-neon="texto: 2. Medição; largura: 1.9; altura: 0.36; tamanhoTexto: 0.5"></a-entity>
+        <!-- Fenômeno 2: medição -->
+        <a-entity data-fenomeno="medicao" position="0 0 0.7">
+          <a-entity position="0 2.45 0"
+                    botao-neon="texto: Medição; largura: 1.9; altura: 0.36; tamanhoTexto: 0.5"></a-entity>
           <a-entity id="placa-med" position="0 0.62 0.5"
                     botao-neon="texto: —; subtexto: —; largura: 1.9; altura: 0.34; tamanhoTexto: 0.32"></a-entity>
-          <a-entity estacao-medicao="painel: #painel-med; placa: #placa-med; prefixo: med-; pCima: 0.7" position="-0.45 1.7 0"></a-entity>
+          <a-entity estacao-medicao="painel: #painel-med; placa: #placa-med; prefixo: med-; pCima: 0.7" position="-0.45 1.65 0"></a-entity>
           <a-entity class="botao" position="-1.2 1.0 0.5"
                     botao-neon="texto: Medir; largura: 0.75; altura: 0.34; acao: med-medir"></a-entity>
           <a-entity class="botao" position="-0.4 1.0 0.5"
@@ -106,27 +115,23 @@
                     botao-neon="texto: Preparar; largura: 0.75; altura: 0.34; acao: med-preparar"></a-entity>
           <a-entity class="botao" position="1.2 1.0 0.5"
                     botao-neon="texto: Explicar; largura: 0.75; altura: 0.34; acao: med-explicar"></a-entity>
-          <a-entity id="painel-med" painel-texto="largura: 1.7; altura: 1.15" position="0 3.35 0"></a-entity>
+          <a-entity id="painel-med" painel-texto="largura: 1.7; altura: 1.15" position="-1.55 1.75 0.3" rotation="0 30 0"></a-entity>
         </a-entity>
 
-        <!-- Estação 3: emaranhamento (à direita) -->
-        <a-entity position="5 0 -3.5" rotation="0 -35 0">
-          <a-entity position="0 2.55 0"
-                    botao-neon="texto: 3. Emaranhamento; largura: 1.9; altura: 0.36; tamanhoTexto: 0.5"></a-entity>
-          <a-entity demo-emaranhamento="painel: #painel-ema; distancia: 1.6; prefixo: ema-" position="0 1.75 0"></a-entity>
+        <!-- Fenômeno 3: emaranhamento com duas girafas de borracha -->
+        <a-entity data-fenomeno="emaranhamento" position="0 0 0.7">
+          <a-entity position="0 2.45 0"
+                    botao-neon="texto: Emaranhamento; largura: 1.9; altura: 0.36; tamanhoTexto: 0.5"></a-entity>
+          <a-entity girafas-emaranhadas="painel: #painel-ema; prefixo: ema-"></a-entity>
           <a-entity class="botao" position="-1.05 0.95 0.5"
                     botao-neon="texto: Medir; largura: 0.95; altura: 0.36; acao: ema-medir"></a-entity>
           <a-entity class="botao" position="0 0.95 0.5"
                     botao-neon="texto: Explicar; largura: 0.95; altura: 0.36; acao: ema-explicar"></a-entity>
           <a-entity class="botao" position="1.05 0.95 0.5"
                     botao-neon="texto: Reiniciar; largura: 0.95; altura: 0.36; acao: ema-reiniciar"></a-entity>
-          <a-entity id="painel-ema" painel-texto="largura: 1.7; altura: 1.15" position="0 3.35 0"></a-entity>
+          <a-entity id="painel-ema" painel-texto="largura: 1.7; altura: 1.15" position="-1.55 1.75 0.3" rotation="0 30 0"></a-entity>
         </a-entity>
-        <a-entity class="botao" position="-1.2 0.03 0.8" rotation="-90 0 0"
-                  botao-neon="texto: MENU; largura: 1.2; altura: 0.5; tamanhoTexto: 0.5; acao: mapa:menu"></a-entity>
-
-        <a-entity class="botao" position="1.2 0.03 0.8" rotation="-90 0 0"
-                  botao-neon="texto: SAIR DO VR; largura: 1.2; altura: 0.5; tamanhoTexto: 0.42; acao: sair-vr"></a-entity>      </a-entity>
+      </a-entity>
 
       <!-- ===== Mapa: Qubit (esfera de Bloch) ===== -->
       <a-entity mapa="nome: qubit; tamanho: 10; inicioZ: 2.8; obstaculo: 0.75; cor: #ff2bd6; ceu: galaxia; nevoa: 0.01; corNevoa: #14022a">
@@ -172,8 +177,8 @@
         <a-entity camera position="0 1.6 0"
                   look-controls="pointerLockEnabled: false"
                   wasd-controls="acceleration: 25"></a-entity>
-        <a-entity laser-controls="hand: right" raycaster="objects: .interagivel, .botao, .chao; lineColor: #00ffff"></a-entity>
-        <a-entity laser-controls="hand: left" raycaster="objects: .interagivel, .botao, .chao; lineColor: #00ffff"
+        <a-entity laser-controls="hand: right" raycaster="objects: .interagivel, .botao; lineColor: #00ffff"></a-entity>
+        <a-entity laser-controls="hand: left" raycaster="objects: .interagivel, .botao; lineColor: #00ffff"
                   andar-vr="rig: #jogador"></a-entity>
       </a-entity>
     </a-scene>
