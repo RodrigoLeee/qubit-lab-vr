@@ -137,7 +137,7 @@
       inicioZ: { default: 3 },
       obstaculo: { default: 0 }, // raio bloqueado no centro (pilar do qubit)
       cor: { default: '#00ffff' }, // cor da luz central
-      ceu: { default: 'noite' }, // noite | galaxia | fechado
+      ceu: { default: 'noite' }, // noite | galaxia | sol | fechado
       nevoa: { default: 0.015 },
       corNevoa: { default: '#020818' }
     }
@@ -179,6 +179,8 @@
       const galaxia = document.querySelector('#ceu-galaxia');
       if (noite) noite.object3D.visible = cfg.ceu === 'noite';
       if (galaxia) galaxia.object3D.visible = cfg.ceu === 'galaxia';
+      const sol = document.querySelector('#ceu-sol');
+      if (sol) sol.object3D.visible = cfg.ceu === 'sol';
       this.el.setAttribute('fog', { color: cfg.corNevoa, density: cfg.nevoa });
       const luz = document.querySelector('#luz-centro');
       if (luz) luz.setAttribute('light', 'color', cfg.cor);

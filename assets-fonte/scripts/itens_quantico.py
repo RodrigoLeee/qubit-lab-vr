@@ -1,4 +1,4 @@
-"""Itens que o jogador pega no chão do mapa Quântico: pelúcia de borracha e esfera-esponja.
+"""Itens que o jogador pega no chão do mapa Quântico: pelúcia de girafa de borracha e esfera-esponja.
 
 Feito no Blender pelo MCP (aula 05) e seguindo a aula 04: metros, transformações aplicadas,
 origem na base, poucos materiais, textura assada de até 1024 px e um .glb por item.
@@ -8,13 +8,14 @@ Uso:
   ou, no Blender aberto com o MCP: exec(open(caminho).read())
 
 Saída:
-  assets-fonte/blender/pelucia.blend e esfera-esponja.blend
-  jogo/assets/models/pelucia.glb e esfera-esponja.glb
+  assets-fonte/blender/pelucia-girafa.blend e esfera-esponja.blend
+  jogo/assets/models/pelucia-girafa.glb e esfera-esponja.glb
 """
 import math
 import os
 
 import bpy
+from mathutils import Vector
 
 try:
     RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -133,43 +134,94 @@ def salvar(nome, obj):
     print(f'[item] {nome}: {tris} triângulos -> {nome}.glb')
 
 
-# ---------- Pelúcia de borracha ----------
+# ---------- Pelúcia de borracha: girafa ----------
 
-def pelucia():
-    """Bichinho de borracha rosa, 0,3 m, olhando para a frente (−Y no Blender, +Z no glTF)."""
-    nova_cena('pelucia')
-    rosa = material('borracha-rosa', (1.0, 0.32, 0.72, 1), rugosidade=0.28)
-    barriga = material('borracha-clara', (1.0, 0.8, 0.9, 1), rugosidade=0.3)
+def entre(p0, p1, r0, r1, mat, lados=8):
+    """Tronco de cone (perna, pescoço, cauda) de p0 até p1."""
+    p0, p1 = Vector(p0), Vector(p1)
+    eixo = p1 - p0
+    bpy.ops.mesh.primitive_cone_add(vertices=lados, radius1=r0, radius2=r1, depth=eixo.length,
+                                    location=(p0 + p1) / 2)
+    o = bpy.context.active_object
+    o.rotation_mode = 'QUATERNION'
+    o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(eixo.normalized())
+    return aplicar(o, mat)
+
+
+def mancha(centro, normal, raio, mat):
+    """Mancha achatada encostada na superfície, virada para a normal."""
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=4, radius=raio, location=centro)
+    o = bpy.context.active_object
+    o.scale = (1.0, 0.8, 0.28)
+    o.rotation_mode = 'QUATERNION'
+    o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(normal).normalized())
+    return aplicar(o, mat)
+
+
+def girafa():
+    """Girafa de borracha amarela com manchas marrons, 0,45 m, olhando para a frente
+    (−Y no Blender, +Z no glTF)."""
+    nova_cena('pelucia-girafa')
+    amarelo = material('borracha-amarela', (1.0, 0.62, 0.1, 1), rugosidade=0.3)
+    marrom = material('borracha-marrom', (0.32, 0.12, 0.03, 1), rugosidade=0.35)
+    claro = material('borracha-creme', (1.0, 0.86, 0.6, 1), rugosidade=0.3)
     preto = material('olho', (0.01, 0.01, 0.02, 1), rugosidade=0.05, especular=1.0)
     brilho = material('brilho-olho', (1, 1, 1, 1), emissao=(1, 1, 1, 1), forca=1.0)
-    ciano = material('antena-neon', (0.03, 0.9, 0.9, 1), emissao=(0.03, 0.9, 0.9, 1), forca=2.0)
-    bochecha = material('bochecha', (1.0, 0.12, 0.4, 1), rugosidade=0.4)
 
     partes = []
-    # corpo em gota, levemente achatado na frente
-    partes.append(esfera(0.11, (0, 0, 0.13), (1.0, 0.92, 1.08), rosa, 28, 18))
-    partes.append(esfera(0.072, (0, -0.052, 0.11), (1.0, 0.45, 1.05), barriga))
-    # orelhas arredondadas, abertas para os lados
-    for s in (-1, 1):
-        partes.append(esfera(0.042, (s * 0.068, 0, 0.245), (0.75, 0.5, 1.2), rosa, 16, 10,
-                             rot=(0, s * math.radians(-28), 0)))
-        partes.append(esfera(0.026, (s * 0.07, -0.016, 0.243), (0.6, 0.3, 1.0), barriga, 12, 8,
-                             rot=(0, s * math.radians(-28), 0)))
-    # olhos brilhantes com o reflexo branco
-    for s in (-1, 1):
-        partes.append(esfera(0.022, (s * 0.04, -0.088, 0.165), (1.0, 0.55, 1.15), preto, 16, 10))
-        partes.append(esfera(0.0075, (s * 0.04 - 0.006, -0.1, 0.178), (1, 0.6, 1), brilho, 8, 6))
-        partes.append(esfera(0.014, (s * 0.068, -0.08, 0.13), (1, 0.4, 0.7), bochecha, 10, 6))
-    # bracinhos e pés
-    for s in (-1, 1):
-        partes.append(esfera(0.03, (s * 0.1, -0.025, 0.1), (0.75, 0.75, 1.25), rosa, 14, 10,
-                             rot=(0, s * math.radians(35), 0)))
-        partes.append(esfera(0.036, (s * 0.05, -0.035, 0.022), (0.85, 1.2, 0.6), rosa, 14, 10))
-    # antena com a bolinha neon (o "qubit")
-    partes.append(cilindro(0.005, 0.07, (0, 0, 0.285), rosa, lados=8))
-    partes.append(esfera(0.018, (0, 0, 0.325), (1, 1, 1), ciano, 14, 10))
-    obj = juntar('pelucia', partes)
-    salvar('pelucia', obj)
+    # corpo deitado ao longo de Y
+    cc, raios = Vector((0, 0.02, 0.2)), Vector((0.062, 0.1, 0.06))
+    partes.append(esfera(1.0, cc, raios, amarelo, 22, 12))
+    partes.append(esfera(0.045, (0, 0.0, 0.158), (1.0, 1.6, 0.5), claro, 16, 8))
+    # pernas com cascos
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = sx * 0.034, 0.02 + sy * 0.058
+            partes.append(entre((x, y, 0.02), (x, y, 0.19), 0.019, 0.022, amarelo))
+            partes.append(entre((x, y, 0.0), (x, y, 0.024), 0.021, 0.019, marrom))
+    # pescoço comprido inclinado para a frente e cabeça
+    base, topo = Vector((0, -0.055, 0.225)), Vector((0, -0.105, 0.42))
+    partes.append(entre(base, topo, 0.036, 0.022, amarelo, lados=12))
+    cab = Vector((0, -0.13, 0.44))
+    partes.append(esfera(1.0, cab, (0.033, 0.048, 0.032), amarelo, 20, 12))
+    partes.append(esfera(1.0, (0, -0.172, 0.432), (0.026, 0.026, 0.022), claro, 16, 10))
+    for sx in (-1, 1):
+        # narinas, olhos com reflexo, orelhas e ossicones
+        partes.append(esfera(0.004, (sx * 0.01, -0.196, 0.437), mat=marrom, segmentos=8, aneis=6))
+        partes.append(esfera(0.011, (sx * 0.026, -0.148, 0.452), (0.7, 1, 1.1), preto, 12, 8))
+        partes.append(esfera(0.0035, (sx * 0.03, -0.156, 0.458), mat=brilho, segmentos=8, aneis=6))
+        partes.append(esfera(1.0, (sx * 0.044, -0.115, 0.462), (0.022, 0.007, 0.011), amarelo, 12, 8,
+                             rot=(0, sx * math.radians(-25), 0)))
+        partes.append(entre((sx * 0.013, -0.12, 0.465), (sx * 0.017, -0.118, 0.5), 0.0055, 0.0045,
+                            amarelo, lados=8))
+        partes.append(esfera(0.009, (sx * 0.017, -0.118, 0.503), mat=marrom, segmentos=10, aneis=6))
+    # crina e cauda com tufo
+    partes.append(entre((0, -0.035, 0.255), (0, -0.088, 0.445), 0.008, 0.006, marrom, lados=6))
+    partes.append(entre((0, 0.115, 0.22), (0, 0.15, 0.13), 0.005, 0.004, amarelo, lados=6))
+    partes.append(esfera(0.012, (0, 0.152, 0.125), (0.8, 0.8, 1.4), marrom, 10, 6))
+
+    # manchas no corpo: pontos na elipse, com a normal da elipse
+    for az, el, r in ((20, 10, 0.022), (75, 30, 0.02), (120, 5, 0.024), (160, 35, 0.019),
+                      (200, 8, 0.022), (250, 30, 0.02), (300, 5, 0.023), (340, 35, 0.018),
+                      (90, -10, 0.018), (270, -10, 0.018), (0, 55, 0.017), (180, 60, 0.016)):
+        a, e = math.radians(az), math.radians(el)
+        d = Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)))
+        ponto = cc + Vector((d.x * raios.x, d.y * raios.y, d.z * raios.z))
+        normal = Vector((d.x / raios.x, d.y / raios.y, d.z / raios.z))
+        partes.append(mancha(ponto, normal, r, marrom))
+    # manchas no pescoço, alternando os lados
+    eixo = (topo - base).normalized()
+    for k, t in enumerate((0.15, 0.32, 0.5, 0.68, 0.84)):
+        centro = base.lerp(topo, t)
+        raio_pesc = 0.036 + (0.022 - 0.036) * t
+        for lado in ((-1, 0), (1, 0.6)):
+            ang = math.radians(90 * lado[0] + (30 if k % 2 else -30) + lado[1] * 20)
+            d = Vector((math.sin(ang), -math.cos(ang) * 0.3, 0))
+            d = (d - eixo * d.dot(eixo)).normalized()
+            partes.append(mancha(centro + d * raio_pesc, d, 0.012 + 0.004 * (1 - t), marrom))
+
+    obj = juntar('pelucia-girafa', partes)
+    salvar('pelucia-girafa', obj)
     return obj
 
 
@@ -297,5 +349,5 @@ def esfera_esponja():
     return obj
 
 
-pelucia()
+girafa()
 esfera_esponja()
