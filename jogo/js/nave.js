@@ -1,0 +1,181 @@
+// Menu na ponte da nave: a Terra vista de longe pela janela e as portas neon que levam
+// a cada modo de jogo.
+
+(function () {
+  // ---------- Ruído 3D simples (para os continentes e as nuvens) ----------
+  function criarRuido(semente) {
+    const p = new Uint8Array(512);
+    let s = semente;
+    const aleatorio = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const base = Array.from({ length: 256 }, (_, i) => i);
+    for (let i = 255; i > 0; i--) {
+      const j = Math.floor(aleatorio() * (i + 1));
+      [base[i], base[j]] = [base[j], base[i]];
+    }
+    for (let i = 0; i < 512; i++) p[i] = base[i & 255];
+    const valor = new Float32Array(256).map(() => aleatorio());
+    const suave = (t) => t * t * (3 - 2 * t);
+    const v = (x, y, z) => valor[p[p[p[x & 255] + (y & 255)] + (z & 255)]];
+    const ruido = (x, y, z) => {
+      const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+      const xf = suave(x - xi), yf = suave(y - yi), zf = suave(z - zi);
+      const l = (a, b, t) => a + (b - a) * t;
+      return l(
+        l(l(v(xi, yi, zi), v(xi + 1, yi, zi), xf), l(v(xi, yi + 1, zi), v(xi + 1, yi + 1, zi), xf), yf),
+        l(l(v(xi, yi, zi + 1), v(xi + 1, yi, zi + 1), xf), l(v(xi, yi + 1, zi + 1), v(xi + 1, yi + 1, zi + 1), xf), yf),
+        zf);
+    };
+    return (x, y, z, oitavas) => {
+      let soma = 0, amp = 0.5, freq = 1;
+      for (let o = 0; o < oitavas; o++) {
+        soma += amp * ruido(x * freq, y * freq, z * freq);
+        amp *= 0.5;
+        freq *= 2;
+      }
+      return soma;
+    };
+  }
+
+  // Pinta uma textura equirretangular a partir de uma função do ponto na esfera.
+  function pintar(largura, altura, cor) {
+    const c = document.createElement('canvas');
+    c.width = largura;
+    c.height = altura;
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(largura, altura);
+    for (let j = 0; j < altura; j++) {
+      const lat = Math.PI * (0.5 - j / altura);
+      for (let i = 0; i < largura; i++) {
+        const lon = 2 * Math.PI * (i / largura);
+        const x = Math.cos(lat) * Math.cos(lon), y = Math.sin(lat), z = Math.cos(lat) * Math.sin(lon);
+        const [r, g, b, a] = cor(x, y, z, lat);
+        const k = (j * largura + i) * 4;
+        img.data[k] = r;
+        img.data[k + 1] = g;
+        img.data[k + 2] = b;
+        img.data[k + 3] = a;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  // ---------- Terra ----------
+  AFRAME.registerComponent('terra', {
+    schema: { raio: { default: 35 } },
+
+    init: function () {
+      const R = this.data.raio;
+      const continentes = criarRuido(7);
+      const nuvens = criarRuido(31);
+      const mapa = pintar(1024, 512, (x, y, z, lat) => {
+        const n = continentes(x * 1.8 + 5, y * 1.8, z * 1.8, 5);
+        const gelo = Math.abs(lat) > 1.2 + 0.15 * continentes(x * 4, y * 4, z * 4, 2);
+        if (gelo) return [235, 242, 250, 255];
+        if (n > 0.56) {
+          const seco = continentes(x * 6, y * 6 + 9, z * 6, 3) > 0.55 || Math.abs(lat) < 0.35;
+          const t = Math.min(1, (n - 0.56) * 6);
+          return seco ? [150 - 30 * t, 128 - 20 * t, 78, 255] : [58 - 10 * t, 112 - 25 * t, 52, 255];
+        }
+        const raso = Math.max(0, (n - 0.48) / 0.08);
+        return [10 + 30 * raso, 50 + 70 * raso, 130 + 60 * raso, 255];
+      });
+      const mapaNuvens = pintar(512, 256, (x, y, z) => {
+        const n = nuvens(x * 3 + 2, y * 3, z * 3, 5);
+        const a = Math.max(0, Math.min(1, (n - 0.5) * 4));
+        return [255, 255, 255, a * 230];
+      });
+
+      const grupo = new THREE.Group();
+      this.planeta = new THREE.Mesh(
+        new THREE.SphereGeometry(R, 64, 32),
+        new THREE.MeshLambertMaterial({ map: mapa, fog: false })
+      );
+      this.nuvens = new THREE.Mesh(
+        new THREE.SphereGeometry(R * 1.015, 64, 32),
+        new THREE.MeshLambertMaterial({ map: mapaNuvens, transparent: true, depthWrite: false, fog: false })
+      );
+      grupo.add(this.planeta, this.nuvens);
+
+      // atmosfera: brilho azul em volta (o planeta esconde a parte da frente)
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(128, 128, 60, 128, 128, 128);
+      g.addColorStop(0, 'rgba(120, 190, 255, 0.9)');
+      g.addColorStop(0.35, 'rgba(80, 150, 255, 0.35)');
+      g.addColorStop(1, 'rgba(40, 90, 255, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, transparent: true,
+        depthWrite: false, fog: false
+      }));
+      halo.scale.set(R * 2.75, R * 2.75, 1);
+      grupo.add(halo);
+
+      grupo.rotation.z = 0.41; // inclinação do eixo
+      this.el.setObject3D('mesh', grupo);
+    },
+
+    tick: function (t, dt) {
+      if (!QL.visivel(this.el.object3D)) return;
+      const s = Math.min(dt, 50) / 1000;
+      this.planeta.rotation.y += 0.01 * s;
+      this.nuvens.rotation.y += 0.014 * s;
+    }
+  });
+
+  // ---------- Porta que leva a um modo de jogo ----------
+  // Usa porta-neon.glb (Blender): nós 'moldura', 'folha' e 'campo'. Ao clicar, a folha sobe
+  // para dentro da verga (como a action 'Abrir') e o jogador vai para o mapa de destino.
+  AFRAME.registerComponent('porta-mapa', {
+    schema: { destino: { type: 'string' }, duracao: { default: 650 } },
+
+    init: function () {
+      this.folha = null;
+      this.campo = null;
+      this.abrindo = null;
+      this.mira = 0;
+      this.el.addEventListener('model-loaded', () => {
+        const modelo = this.el.getObject3D('mesh');
+        this.folha = modelo.getObjectByName('folha');
+        const campo = modelo.getObjectByName('campo');
+        if (campo) {
+          campo.traverse((o) => {
+            if (o.material) {
+              o.material = o.material.clone();
+              this.campo = o.material;
+            }
+          });
+        }
+      });
+      this.el.addEventListener('mouseenter', () => { this.mira += 1; });
+      this.el.addEventListener('mouseleave', () => { this.mira = Math.max(0, this.mira - 1); });
+      this.el.addEventListener('click', (e) => {
+        if (this.abrindo || !this.el.classList.contains('botao')) return;
+        if (!QL.cliqueValido(e, this.el.sceneEl)) return;
+        QL.vibrar(e.detail && e.detail.cursorEl);
+        this.abrindo = { inicio: performance.now() };
+      });
+    },
+
+    tick: function (t) {
+      if (this.campo) {
+        const alvo = this.mira > 0 ? 2.2 : 0.9 + 0.25 * Math.sin(t / 400);
+        this.campo.emissiveIntensity += (alvo - this.campo.emissiveIntensity) * 0.2;
+      }
+      if (!this.abrindo || !this.folha) return;
+      const f = Math.min((performance.now() - this.abrindo.inicio) / this.data.duracao, 1);
+      this.folha.scale.y = Math.max(0.001, 1 - f * f * (3 - 2 * f));
+      if (f >= 1) {
+        this.abrindo = null;
+        this.mira = 0;
+        this.el.sceneEl.components.mapas.ir(this.data.destino);
+        setTimeout(() => { this.folha.scale.y = 1; }, 300);
+      }
+    }
+  });
+})();

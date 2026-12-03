@@ -1,10 +1,11 @@
-// Itens que o jogador pega do chão (pelúcia e esfera-esponja do mapa Quântico).
+// Itens que o jogador pega: a esfera-esponja do chão e as girafas do emaranhamento.
 //
-// Controle: aponte o laser e segure o gatilho; o item vem para a mão e cai ao soltar.
+// Controle: aponte o laser e segure o gatilho; o item vem para a mão. Girar o pulso gira o item.
 // Computador: segure o botão do mouse sobre o item; ele fica na frente da câmera.
+// Ao soltar, cai no chão (cair: true) ou fica flutuando onde está (cair: false).
 
 AFRAME.registerComponent('pegavel', {
-  schema: { distancia: { default: 0.75 } },
+  schema: { distancia: { default: 0.75 }, cair: { default: true } },
 
   init: function () {
     this.cursor = null;
@@ -42,6 +43,8 @@ AFRAME.registerComponent('pegavel', {
     this.cursor = null;
     const obj = this.el.object3D;
     this.el.parentEl.object3D.attach(obj);
+    this.el.emit('item-solto');
+    if (!this.data.cair) return;
     // cai em pé, mantendo só o giro em volta do eixo vertical
     this.euler.setFromQuaternion(obj.quaternion, 'YXZ');
     this.quat.setFromEuler(new THREE.Euler(0, this.euler.y, 0));

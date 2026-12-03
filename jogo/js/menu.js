@@ -46,7 +46,7 @@
 
     // Redesenha quando o texto muda (por exemplo, placas atualizadas por código).
     update: function (antigo) {
-      if (this.ctx && antigo && (antigo.texto !== this.data.texto || antigo.subtexto !== this.data.subtexto)) {
+      if (this.ctx && antigo && (antigo.texto !== this.data.texto || antigo.subtexto !== this.data.subtexto || antigo.cor !== this.data.cor)) {
         this.desenhar(this.fontes.size > 0);
       }
     },
@@ -137,7 +137,7 @@
       inicioZ: { default: 3 },
       obstaculo: { default: 0 }, // raio bloqueado no centro (pilar do qubit)
       cor: { default: '#00ffff' }, // cor da luz central
-      ceu: { default: 'noite' }, // noite | galaxia | sol | fechado
+      ceu: { default: 'espaco' }, // espaco | galaxia | sol | fechado
       nevoa: { default: 0.015 },
       corNevoa: { default: '#020818' }
     }
@@ -175,9 +175,9 @@
       rig.components['mover-jogador'].teleportarPara(0, cfg.inicioZ);
 
       // Céu, névoa e luz de cada mapa
-      const noite = document.querySelector('#ceu-noite');
+      const espaco = document.querySelector('#ceu-espaco');
       const galaxia = document.querySelector('#ceu-galaxia');
-      if (noite) noite.object3D.visible = cfg.ceu === 'noite';
+      if (espaco) espaco.object3D.visible = cfg.ceu === 'espaco';
       if (galaxia) galaxia.object3D.visible = cfg.ceu === 'galaxia';
       const sol = document.querySelector('#ceu-sol');
       if (sol) sol.object3D.visible = cfg.ceu === 'sol';

@@ -1,4 +1,6 @@
 // Componentes do ambiente: céu, plataforma neon e movimentação do jogador.
+// O jogador anda só pelo analógico do controle (Quest) ou WASD (computador): sem
+// teletransporte apontando para o chão e sem movimentação pelas mãos.
 
 // ---------- Utilitários compartilhados ----------
 window.QL = window.QL || {};
@@ -35,14 +37,6 @@ QL.vibrar = function (cursorEl, intensidade, duracao) {
   if (motor && motor.pulse) motor.pulse(intensidade || 0.4, duracao || 50);
 };
 
-// Indica se quem apontou foi uma mão (rastreamento de mãos do Quest, sem controle).
-// A movimentação é só pelos controles: com as mãos o jogador não anda.
-QL.ehMao = function (cursorEl) {
-  const tc = cursorEl && cursorEl.components && cursorEl.components['tracked-controls'];
-  const fonte = tc && tc.controller;
-  return !!(fonte && fonte.hand);
-};
-
 // Leva o jogador até um ponto do chão.
 QL.irPara = function (destino) {
   const rig = document.querySelector('#jogador');
@@ -51,15 +45,15 @@ QL.irPara = function (destino) {
 
 // ---------- Céu ----------
 
-// Estrelas espalhadas no hemisfério de cima.
+// Estrelas espalhadas no hemisfério de cima (ou em volta toda, no espaço).
 AFRAME.registerComponent('estrelas', {
-  schema: { quantidade: { default: 800 }, raio: { default: 90 } },
+  schema: { quantidade: { default: 800 }, raio: { default: 90 }, esfera: { default: false } },
   init: function () {
-    const { quantidade, raio } = this.data;
+    const { quantidade, raio, esfera } = this.data;
     const posicoes = new Float32Array(quantidade * 3);
     for (let i = 0; i < quantidade; i++) {
       const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(Math.random() * 0.95);
+      const phi = esfera ? Math.acos(2 * Math.random() - 1) : Math.acos(Math.random() * 0.95);
       posicoes[i * 3] = raio * Math.sin(phi) * Math.cos(theta);
       posicoes[i * 3 + 1] = raio * Math.cos(phi);
       posicoes[i * 3 + 2] = raio * Math.sin(phi) * Math.sin(theta);
@@ -317,12 +311,6 @@ AFRAME.registerComponent('plataforma-neon', {
     criar('a-box', { position: `${m} 0.01 0`, width: 0.05, height: 0.04, depth: t + 0.05, material: borda });
     criar('a-box', { position: `${-m} 0.01 0`, width: 0.05, height: 0.04, depth: t + 0.05, material: borda });
 
-    // Área clicável (invisível) para andar apontando.
-    criar('a-plane', {
-      class: 'chao', rotation: '-90 0 0', position: '0 0.01 0', width: t - 0.6, height: t - 0.6,
-      material: 'transparent: true; opacity: 0; depthWrite: false',
-      'andar-clicando': 'marcador: #marcador-destino'
-    });
 
     if (paredes) this.criarSala(criar, t, altura, borda);
   },
@@ -490,46 +478,7 @@ AFRAME.registerComponent('limites-plataforma', {
   }
 });
 
-// ---------- Andar apontando ----------
-
-// Clique no chão (mouse ou laser do controle) para andar até lá. Mãos sem controle não andam.
-// Só age se este chão estiver ativo (com a classe 'chao').
-AFRAME.registerComponent('andar-clicando', {
-  schema: { marcador: { type: 'selector' } },
-
-  init: function () {
-    this.raios = new Set();
-    this.el.addEventListener('raycaster-intersected', (e) => this.raios.add(e.detail.el));
-    this.el.addEventListener('raycaster-intersected-cleared', (e) => this.raios.delete(e.detail.el));
-    this.el.addEventListener('click', (e) => {
-      if (!this.ativo()) return;
-      const intersecao = e.detail && e.detail.intersection;
-      if (!intersecao || !QL.cliqueValido(e, this.el.sceneEl)) return;
-      if (QL.ehMao(e.detail.cursorEl)) return;
-      QL.vibrar(e.detail.cursorEl);
-      QL.irPara(intersecao.point);
-    });
-  },
-
-  ativo: function () {
-    return this.el.classList.contains('chao');
-  },
-
-  tick: function () {
-    const marcador = this.data.marcador;
-    if (!marcador || !this.ativo()) return;
-    let ponto = null;
-    for (const raio of this.raios) {
-      if (QL.ehMao(raio)) continue;
-      const comp = raio.components.raycaster;
-      const intersecao = comp && comp.getIntersection(this.el);
-      // Só mostra se o chão for o primeiro objeto na mira (não um botão ou o qubit).
-      if (intersecao && comp.intersections[0] === intersecao) { ponto = intersecao.point; break; }
-    }
-    marcador.object3D.visible = !!ponto;
-    if (ponto) marcador.object3D.position.set(ponto.x, 0.02, ponto.z);
-  }
-});
+// ---------- Andar ----------
 
 // Andar no headset com o analógico do controle esquerdo.
 AFRAME.registerComponent('andar-vr', {
