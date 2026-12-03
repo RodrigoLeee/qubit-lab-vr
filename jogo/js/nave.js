@@ -129,7 +129,7 @@
   });
 
   // ---------- Porta que leva a um modo de jogo ----------
-  // Usa porta-neon.glb (Blender): nós 'moldura', 'folha' e 'campo'. Quando o jogador chega
+  // Usa porta-nave.glb (Blender): nós 'moldura', 'folha' e 'campo'. Quando o jogador chega
   // perto, a folha sobe para dentro da verga (como a action 'Abrir'); ao se afastar, fecha.
   // Entrando na porta aberta (ou clicando nela), o jogador vai para o mapa de destino.
   AFRAME.registerComponent('porta-mapa', {
@@ -172,7 +172,7 @@
 
     tick: function (t, dt) {
       if (this.campo) {
-        const alvo = this.mira > 0 ? 2.2 : 0.9 + 0.25 * Math.sin(t / 400);
+        const alvo = this.mira > 0 ? 0.75 : 0.45;
         this.campo.emissiveIntensity += (alvo - this.campo.emissiveIntensity) * 0.2;
       }
       if (!this.folha || !QL.visivel(this.el.object3D)) return;
