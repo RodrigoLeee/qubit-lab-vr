@@ -21,7 +21,12 @@
     sprite.scale.set(altura * 4, altura, 1);
     sprite.userData.escrever = (t, c) => {
       ctx.clearRect(0, 0, 512, 128);
-      ctx.font = `bold 64px ${FONTE}`;
+      let tamanho = 64;
+      ctx.font = `bold ${tamanho}px ${FONTE}`;
+      while (ctx.measureText(t).width > 490 && tamanho > 16) {
+        tamanho -= 4;
+        ctx.font = `bold ${tamanho}px ${FONTE}`;
+      }
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.shadowColor = c;
@@ -91,6 +96,8 @@
         new THREE.MeshBasicMaterial({ map: this.textura, transparent: true, fog: false, side: THREE.DoubleSide })
       ));
       this.el.object3D.visible = false;
+      // texto enviado antes deste painel existir (o fenômeno pode iniciar primeiro)
+      if (this.el.textoPendente) this.mostrar(true, ...this.el.textoPendente);
     },
     escrever: function (titulo, paragrafos) {
       const { ctx, canvas } = this;
@@ -226,24 +233,11 @@
   // ---------- Emaranhamento com duas girafas ----------
   // Gira uma girafa e a outra gira igual. Cada uma pode ser puxada para longe com uma mão:
   // a correlação continua, a qualquer distância. Medir quebra o emaranhamento.
-  const TEXTOS_GIRAFAS = {
-    antes: {
-      titulo: 'Girafas emaranhadas',
-      corpo: [
-        'Pegue uma girafa e gire: a outra gira junto, do mesmo jeito. As duas formam um único sistema.',
-        'Puxe uma para cada lado, com uma mão em cada girafa: a correlação continua, não importa a distância.',
-        'Aperte "Medir" para ver para onde cada cabeça aponta.'
-      ]
-    },
-    depois: (a, b) => ({
-      titulo: `Medição: A ${a} · B ${b}`,
-      corpo: [
-        `A girafa A ficou com a cabeça ${a === '↑' ? 'para cima' : 'para baixo'} e a B, ${b === '↑' ? 'para cima' : 'para baixo'}: os resultados saem sempre opostos.`,
-        'Cada resultado, sozinho, é aleatório. A medição quebra o emaranhamento: agora girar uma não mexe mais na outra.',
-        'Nada viaja de uma girafa para a outra; por isso o emaranhamento não envia mensagens. Use "Reiniciar" para emaranhar de novo.'
-      ]
-    })
-  };
+  const TEXTO_EMARANHAMENTO = [
+    'Dois sistemas quânticos estão emaranhados quando não dá para descrever um sem o outro: o estado é do par, não de cada parte. Medir uma parte define, na hora, o resultado da outra.',
+    'As duas girafas formam esse par. Segure uma com o controle (gatilho ou botão lateral) e gire: a outra gira do mesmo jeito. Leve uma para longe: a correlação continua, a qualquer distância.',
+    'Ao medir, cada cabeça aponta para cima ou para baixo, ao acaso, mas sempre opostas. Depois da medição o emaranhamento se desfaz: girar uma não mexe mais na outra. Nada viaja entre elas, por isso não dá para mandar mensagens assim.'
+  ];
 
   AFRAME.registerComponent('girafas-emaranhadas', {
     schema: {
@@ -288,8 +282,8 @@
       this.p = [new THREE.Vector3(), new THREE.Vector3()];
 
       this.medido = null;
-      this.painelAberto = false;
-      ouvirAcoes(this, this.data.prefixo, { explicar: this.alternarPainel, medir: this.medir, reiniciar: this.reiniciar });
+      ouvirAcoes(this, this.data.prefixo, { medir: this.medir, reiniciar: this.reiniciar });
+      this.atualizarPainel();
     },
 
     // Coloca a girafa com a orientação 'q' no mundo, qualquer que seja o pai (mão, câmera ou palco).
@@ -320,16 +314,11 @@
       this.atualizarPainel();
     },
 
-    alternarPainel: function () {
-      this.painelAberto = !this.painelAberto;
-      this.atualizarPainel();
-    },
-
     atualizarPainel: function () {
-      const painel = this.data.painel && this.data.painel.components['painel-texto'];
-      if (!painel) return;
-      const t = this.medido ? TEXTOS_GIRAFAS.depois(this.medido.a, this.medido.b) : TEXTOS_GIRAFAS.antes;
-      painel.mostrar(this.painelAberto, t.titulo, t.corpo);
+      const estado = this.medido
+        ? `Agora: medidas. A ${this.medido.a} · B ${this.medido.b}. Use "Reiniciar" para emaranhar de novo.`
+        : 'Agora: emaranhadas. Gire uma e veja a outra.';
+      mostrarPainel(this.data.painel, 'Emaranhamento', TEXTO_EMARANHAMENTO.concat([estado]));
     },
 
     tick: function (tempo, dt) {
@@ -376,201 +365,272 @@
     }
   });
 
-  // ---------- Lobos de probabilidade (↑ em cima, ↓ embaixo) ----------
-  // O tamanho de cada lobo mostra a chance de medir aquele resultado.
-  function criarLobos(eletron) {
-    const lobo = (cor, y) => {
-      const m = new THREE.Mesh(
-        new THREE.SphereGeometry(0.16, 24, 16),
-        new THREE.MeshStandardMaterial({ color: cor, emissive: cor, emissiveIntensity: 0.5, transparent: true, opacity: 0.35, depthWrite: false })
-      );
-      m.position.y = y;
-      eletron.grupo.add(m);
-      return m;
-    };
-    const cima = lobo(CIANO, 0.26);
-    const baixo = lobo(MAGENTA, -0.26);
-    return {
-      definir: (pCima) => {
-        const s = (p) => Math.max(0.0001, 0.35 + 1.15 * p);
-        cima.scale.setScalar(s(pCima));
-        baixo.scale.setScalar(s(1 - pCima));
-        cima.visible = pCima > 0.001;
-        baixo.visible = pCima < 0.999;
-      }
-    };
+  // Painel de texto sempre visível ao lado do fenômeno.
+  function mostrarPainel(painelEl, titulo, paragrafos) {
+    if (!painelEl) return;
+    const painel = painelEl.components['painel-texto'];
+    if (painel) painel.mostrar(true, titulo, paragrafos);
+    else painelEl.textoPendente = [titulo, paragrafos];
   }
 
   const pct = (p) => `${Math.round(p * 100)}%`;
-  const amp = (p) => Math.sqrt(p).toFixed(2).replace('.', ',');
 
-  // ---------- Estação: superposição ----------
-  const ESTADOS_SUPERPOSICAO = [0.5, 0.8, 0.2];
+  // Troca os materiais de um modelo por uma versão translúcida e brilhante ("fantasma").
+  function fantasma(objeto, cor) {
+    const materiais = [];
+    objeto.traverse((o) => {
+      if (!o.isMesh) return;
+      o.material = new THREE.MeshStandardMaterial({
+        color: cor, emissive: cor, emissiveIntensity: 0.55, transparent: true, opacity: 0.4,
+        depthWrite: false, roughness: 0.4
+      });
+      materiais.push(o.material);
+    });
+    return materiais;
+  }
 
-  AFRAME.registerComponent('estacao-superposicao', {
-    schema: { painel: { type: 'selector' }, placa: { type: 'selector' }, prefixo: { default: 'sup-' } },
+  // Entidade com um modelo .glb e o pivô no meio (o modelo tem a origem na base).
+  function criarModelo(pai, modelo, alturaPivo, escala) {
+    const el = document.createElement('a-entity');
+    el.object3D.scale.setScalar(escala);
+    const m = document.createElement('a-entity');
+    m.setAttribute('gltf-model', modelo);
+    m.setAttribute('position', `0 ${-alturaPivo} 0`);
+    el.appendChild(m);
+    pai.appendChild(el);
+    return { el, modelo: m };
+  }
+
+  // ---------- Superposição: a mesma girafa em várias posições ----------
+  const TEXTO_SUPERPOSICAO = [
+    'Na física quântica, antes de ser medida, uma partícula (um átomo, um elétron) não tem posição definida. Ela está numa superposição: uma combinação de todas as posições possíveis, cada uma com uma amplitude.',
+    'As girafas transparentes são uma só girafa nessa superposição. O brilho de cada uma mostra a chance de encontrá-la ali: o quadrado da amplitude (regra de Born).',
+    'Medir faz a superposição colapsar: a girafa aparece inteira em um único lugar, escolhido ao acaso segundo essas chances. Aponte para uma girafa transparente e aperte o gatilho para medir.'
+  ];
+
+  AFRAME.registerComponent('superposicao-girafa', {
+    schema: {
+      painel: { type: 'selector' }, prefixo: { default: 'sup-' },
+      modelo: { default: '#modelo-girafa' }, escala: { default: 1.3 }
+    },
 
     init: function () {
-      this.eletron = criarEletron(this.el.object3D, 0, 'Elétron');
-      this.lobos = criarLobos(this.eletron);
-      this.indice = 0;
-      this.painelAberto = false;
-      ouvirAcoes(this, this.data.prefixo, { mudar: this.mudar, explicar: this.alternarPainel });
-      this.aplicar();
-    },
-
-    mudar: function () {
-      this.indice = (this.indice + 1) % ESTADOS_SUPERPOSICAO.length;
-      this.aplicar();
-    },
-
-    aplicar: function () {
-      const p = ESTADOS_SUPERPOSICAO[this.indice];
-      this.lobos.definir(p);
-      if (this.data.placa) {
-        this.data.placa.setAttribute('botao-neon', {
-          texto: `P(↑) ${pct(p)} · P(↓) ${pct(1 - p)}`,
-          subtexto: `|ψ⟩ = ${amp(p)}|↑⟩ + ${amp(1 - p)}|↓⟩`
+      this.posicoes = [
+        { x: -0.8, y: 1.25, p: 0.5 },
+        { x: 0, y: 1.55, p: 0.3 },
+        { x: 0.8, y: 1.25, p: 0.2 }
+      ];
+      this.fantasmas = this.posicoes.map((pos, i) => {
+        const f = criarModelo(this.el, this.data.modelo, 0.26, this.data.escala);
+        f.el.object3D.position.set(pos.x, pos.y, 0);
+        f.el.classList.add('interagivel');
+        f.materiais = [];
+        f.modelo.addEventListener('model-loaded', () => {
+          f.materiais = fantasma(f.modelo.getObject3D('mesh'), '#7fe9ff');
         });
-      }
+        const medir = () => this.medir();
+        f.el.addEventListener('mousedown', medir);
+        f.el.addEventListener('agarrar', medir);
+        const chance = rotulo(pct(pos.p), CIANO, 0.07);
+        chance.position.set(0, 0.36, 0);
+        f.el.object3D.add(chance);
+        return f;
+      });
+
+      // a girafa "de verdade", que aparece depois da medição e pode ser pega
+      this.real = criarModelo(this.el, this.data.modelo, 0.26, this.data.escala);
+      this.real.el.setAttribute('pegavel', 'cair: false; distancia: 0.9');
+      this.real.el.object3D.visible = false;
+
+      this.resultado = null;
+      this.contagem = [0, 0, 0];
+      ouvirAcoes(this, this.data.prefixo, { preparar: this.preparar });
       this.atualizarPainel();
     },
 
-    alternarPainel: function () {
-      this.painelAberto = !this.painelAberto;
+    medir: function () {
+      if (this.resultado !== null || !this.fantasmas[0].el.classList.contains('interagivel')) return;
+      let r = Math.random(), i = 0;
+      while (i < this.posicoes.length - 1 && r > this.posicoes[i].p) { r -= this.posicoes[i].p; i++; }
+      this.resultado = i;
+      this.contagem[i] += 1;
+      this.fantasmas.forEach((f) => {
+        f.el.object3D.visible = false;
+        f.el.classList.remove('interagivel');
+      });
+      const pos = this.posicoes[i];
+      this.real.el.object3D.position.set(pos.x, pos.y, 0);
+      this.real.el.object3D.quaternion.identity();
+      this.real.el.object3D.visible = true;
+      this.real.el.classList.add('interagivel');
+      this.atualizarPainel();
+    },
+
+    preparar: function () {
+      const peg = this.real.el.components.pegavel;
+      if (peg && peg.cursor) peg.soltar();
+      this.resultado = null;
+      this.real.el.object3D.visible = false;
+      this.real.el.classList.remove('interagivel');
+      this.fantasmas.forEach((f) => {
+        f.el.object3D.visible = true;
+        f.el.classList.add('interagivel');
+      });
       this.atualizarPainel();
     },
 
     atualizarPainel: function () {
-      const painel = this.data.painel && this.data.painel.components['painel-texto'];
-      if (!painel) return;
-      const p = ESTADOS_SUPERPOSICAO[this.indice];
-      painel.mostrar(this.painelAberto, 'Superposição', [
-        'Antes de ser medido, o spin do elétron pode estar numa superposição: uma combinação de ↑ e ↓, cada um com um peso (amplitude).',
-        `Neste estado, a chance de medir ↑ é ${pct(p)} e a de medir ↓ é ${pct(1 - p)}. Os lobos mostram esses pesos: quanto maior o lobo, maior a chance.`,
-        'Superposição não é "estar nos dois ao mesmo tempo" nem "estar em um e não saber qual": é um estado próprio, que só vira ↑ ou ↓ quando é medido.'
-      ]);
+      const total = this.contagem.reduce((a, b) => a + b, 0);
+      const lugares = ['à esquerda', 'no meio', 'à direita'];
+      const estado = this.resultado === null
+        ? 'Agora: em superposição nas três posições.'
+        : `Medida: a girafa apareceu ${lugares[this.resultado]}. Pegue-a, ou use "Preparar" para voltar à superposição.`;
+      const contas = total
+        ? `Medições: esquerda ${this.contagem[0]} · meio ${this.contagem[1]} · direita ${this.contagem[2]} (de ${total}).`
+        : '';
+      mostrarPainel(this.data.painel, 'Superposição', TEXTO_SUPERPOSICAO.concat([estado, contas].filter(Boolean)));
     },
 
     tick: function (tempo) {
-      // Seta girando: o resultado ainda não está definido.
-      this.eletron.seta.rotation.set(0, 0, (tempo / 1000) * 1.6);
+      if (this.resultado !== null || !QL.visivel(this.el.object3D)) return;
+      const t = tempo / 1000;
+      this.fantasmas.forEach((f, i) => {
+        const p = this.posicoes[i].p;
+        const o = 0.12 + 0.6 * p * (0.75 + 0.25 * Math.sin(t * 2.2 + i * 2.1));
+        f.materiais.forEach((m) => { m.opacity = o; });
+        f.el.object3D.rotation.y = 0.4 * Math.sin(t * 0.7 + i);
+      });
     }
   });
 
-  // ---------- Estação: medição ----------
-  AFRAME.registerComponent('estacao-medicao', {
+  // ---------- Medição: esfera com ponteiro (spin) ----------
+  // Pegar a esfera é medir: o ponteiro trava em ↑ ou ↓. Ao soltar, ela volta ao suporte e é
+  // preparada de novo no mesmo estado, e o histograma mostra as medições acumuladas.
+  const TEXTO_MEDICAO = [
+    'Medir um sistema quântico obriga o resultado a ser um dos valores possíveis. O ponteiro da esfera representa o spin: antes de medir, ele não aponta para lugar nenhum definido, está em superposição de ↑ e ↓.',
+    'A regra de Born dá a chance de cada resultado. Neste estado, P(↑) = 70% e P(↓) = 30%. Cada medição isolada é imprevisível; só a repetição revela as probabilidades.',
+    'Depois de medido, o estado colapsa: medir de novo dá o mesmo resultado, até o sistema ser preparado outra vez. Pegue a esfera para medir; ao soltar, ela volta e é preparada de novo.'
+  ];
+  // direção do ponteiro no modelo esfera-esponja.glb (inclinado 35° e girado 30° no Blender)
+  const PONTEIRO = new THREE.Vector3(0.287, 0.819, 0.497).normalize();
+
+  AFRAME.registerComponent('medicao-esfera', {
     schema: {
-      painel: { type: 'selector' }, placa: { type: 'selector' },
-      prefixo: { default: 'med-' }, pCima: { default: 0.7 }
+      painel: { type: 'selector' }, prefixo: { default: 'med-' }, pCima: { default: 0.7 },
+      modelo: { default: '#modelo-esfera-esponja' }, escala: { default: 2.0 }
     },
 
     init: function () {
-      this.eletron = criarEletron(this.el.object3D, 0, 'Elétron');
-      this.lobos = criarLobos(this.eletron);
-      this.contagem = { cima: 0, baixo: 0 };
-      this.resultado = null;
-      this.painelAberto = false;
+      this.base = new THREE.Vector3(-0.35, 1.45, 0);
+      this.esfera = criarModelo(this.el, this.data.modelo, 0.12, this.data.escala);
+      this.esfera.el.object3D.position.copy(this.base);
+      this.esfera.el.setAttribute('pegavel', 'cair: false; distancia: 0.8');
+      this.esfera.el.classList.add('interagivel');
+      this.esfera.el.addEventListener('item-pego', () => this.medir());
+      this.esfera.el.addEventListener('item-solto', () => { this.volta = { t: 0, de: null }; });
 
-      // Histograma: duas barras à direita do elétron.
-      const barra = (cor, x) => {
+      this.resultado = null;
+      this.contagem = { cima: 0, baixo: 0 };
+      this.volta = null;
+      this.giro = new THREE.Euler();
+      this.qPai = new THREE.Quaternion();
+
+      this.letreiro = rotulo('', '#E6FBFF', 0.1);
+      this.letreiro.position.set(-0.35, 2.05, 0);
+      this.el.object3D.add(this.letreiro);
+
+      // histograma: duas barras à direita da esfera
+      const barra = (cor, x, texto) => {
         const b = new THREE.Mesh(
-          new THREE.BoxGeometry(0.18, 1, 0.18),
+          new THREE.BoxGeometry(0.2, 1, 0.2),
           new THREE.MeshStandardMaterial({ color: cor, emissive: cor, emissiveIntensity: 0.6 })
         );
-        b.position.set(x, -0.7, 0);
+        b.position.set(x, 1.2, 0);
         b.scale.y = 0.001;
         this.el.object3D.add(b);
-        const r = rotulo(x < 0.9 ? '↑' : '↓', cor, 0.12);
-        r.position.set(x, -0.42, 0);
+        const r = rotulo(texto, cor, 0.12);
+        r.position.set(x, 1.08, 0.12);
         this.el.object3D.add(r);
-        return b;
+        const n = rotulo('0', cor, 0.08);
+        this.el.object3D.add(n);
+        return { b, n };
       };
-      this.barraCima = barra(CIANO, 0.75);
-      this.barraBaixo = barra(MAGENTA, 1.05);
+      this.barraCima = barra(CIANO, 0.65, '↑');
+      this.barraBaixo = barra(MAGENTA, 1.0, '↓');
 
-      ouvirAcoes(this, this.data.prefixo, {
-        medir: this.medir, repetir: this.repetir, preparar: this.preparar, zerar: this.zerar, explicar: this.alternarPainel
-      });
-      this.preparar();
-    },
-
-    sortear: function () {
-      return Math.random() < this.data.pCima;
-    },
-
-    // Mede o estado atual. Se já foi medido, o resultado se repete (o estado colapsou).
-    medir: function () {
-      if (this.resultado === null) {
-        this.resultado = this.sortear();
-        this.contar(this.resultado);
-      }
-      this.eletron.fixar(this.resultado, `Resultado: ${this.resultado ? '↑' : '↓'}`);
-      this.lobos.definir(this.resultado ? 1 : 0);
+      ouvirAcoes(this, this.data.prefixo, { repetir: this.repetir, zerar: this.zerar });
       this.atualizar();
     },
 
-    // Prepara e mede 20 vezes seguidas, somando no histograma.
+    // Orienta a esfera para o ponteiro apontar para cima ou para baixo no mundo.
+    travar: function (cima) {
+      const obj = this.esfera.el.object3D;
+      const alvo = new THREE.Quaternion().setFromUnitVectors(PONTEIRO, new THREE.Vector3(0, cima ? 1 : -1, 0));
+      obj.parent.getWorldQuaternion(this.qPai);
+      obj.quaternion.copy(this.qPai.invert().multiply(alvo));
+    },
+
+    medir: function () {
+      if (this.resultado !== null) return;
+      this.resultado = Math.random() < this.data.pCima;
+      if (this.resultado) this.contagem.cima += 1; else this.contagem.baixo += 1;
+      this.travar(this.resultado);
+      this.atualizar();
+    },
+
     repetir: function () {
-      for (let i = 0; i < 20; i++) this.contar(this.sortear());
-      this.preparar();
+      for (let i = 0; i < 20; i++) {
+        if (Math.random() < this.data.pCima) this.contagem.cima += 1; else this.contagem.baixo += 1;
+      }
+      this.atualizar();
     },
 
     zerar: function () {
       this.contagem = { cima: 0, baixo: 0 };
-      this.preparar();
-    },
-
-    // Volta o elétron à superposição (o histograma é mantido).
-    preparar: function () {
-      this.resultado = null;
-      this.eletron.soltar();
-      this.lobos.definir(this.data.pCima);
       this.atualizar();
-    },
-
-    contar: function (cima) {
-      if (cima) this.contagem.cima += 1; else this.contagem.baixo += 1;
     },
 
     atualizar: function () {
       const { cima, baixo } = this.contagem;
       const total = cima + baixo;
       const maior = Math.max(cima, baixo, 1);
-      this.barraCima.scale.y = Math.max(0.001, (cima / maior) * 0.75);
-      this.barraBaixo.scale.y = Math.max(0.001, (baixo / maior) * 0.75);
-      this.barraCima.position.y = -0.32 + this.barraCima.scale.y / 2;
-      this.barraBaixo.position.y = -0.32 + this.barraBaixo.scale.y / 2;
-      if (this.data.placa) {
-        this.data.placa.setAttribute('botao-neon', {
-          texto: total ? `↑ ${cima} (${pct(cima / total)}) · ↓ ${baixo} (${pct(baixo / total)})` : 'Nenhuma medição ainda',
-          subtexto: `Estado preparado: P(↑) ${pct(this.data.pCima)} · P(↓) ${pct(1 - this.data.pCima)}`
-        });
+      [[this.barraCima, cima], [this.barraBaixo, baixo]].forEach(([{ b, n }, valor]) => {
+        b.scale.y = Math.max(0.001, (valor / maior) * 0.8);
+        b.position.y = 1.2 + b.scale.y / 2;
+        n.position.set(b.position.x, 1.28 + b.scale.y, 0);
+        n.userData.escrever(total ? `${valor} (${pct(valor / total)})` : '0', b.material.color.getStyle());
+      });
+      this.letreiro.userData.escrever(
+        this.resultado === null ? 'Spin: indefinido' : `Medido: ${this.resultado ? '↑' : '↓'}`,
+        this.resultado === null ? '#E6FBFF' : (this.resultado ? CIANO : MAGENTA)
+      );
+      const estado = total
+        ? `Medições: ↑ ${cima} (${pct(cima / total)}) · ↓ ${baixo} (${pct(baixo / total)}), de ${total}. Esperado: ↑ 70% · ↓ 30%.`
+        : 'Nenhuma medição ainda.';
+      mostrarPainel(this.data.painel, 'Medição', TEXTO_MEDICAO.concat([estado]));
+    },
+
+    tick: function (tempo, dt) {
+      if (!QL.visivel(this.el.object3D)) return;
+      const obj = this.esfera.el.object3D;
+      const peg = this.esfera.el.components.pegavel;
+      if (this.volta) {
+        // volta ao suporte e é preparada de novo
+        this.volta.t = Math.min(1, this.volta.t + Math.min(dt, 50) / 500);
+        obj.position.lerp(this.base, this.volta.t);
+        if (this.volta.t >= 1) {
+          this.volta = null;
+          this.resultado = null;
+          this.atualizar();
+        }
+        return;
       }
-      this.atualizarPainel();
-    },
-
-    alternarPainel: function () {
-      this.painelAberto = !this.painelAberto;
-      this.atualizarPainel();
-    },
-
-    atualizarPainel: function () {
-      const painel = this.data.painel && this.data.painel.components['painel-texto'];
-      if (!painel) return;
-      const p = this.data.pCima;
-      const texto = this.resultado === null
-        ? ['O elétron foi preparado em superposição, com P(↑) = ' + pct(p) + ' e P(↓) = ' + pct(1 - p) + '.',
-           'Medir obriga o resultado a ser ↑ ou ↓, de forma aleatória, seguindo essas probabilidades.',
-           'Use "Medir 20×" para preparar e medir várias vezes: o histograma se aproxima de ' + pct(p) + ' e ' + pct(1 - p) + '.']
-        : [`A medição deu ${this.resultado ? '↑' : '↓'}. O estado colapsou: medir de novo dá sempre o mesmo resultado.`,
-           'Para ter outra chance, é preciso preparar o elétron de novo, voltando à superposição.',
-           'Cada medição isolada é imprevisível; só a repetição revela as probabilidades.'];
-      painel.mostrar(this.painelAberto, 'Medição', texto);
-    },
-
-    tick: function (tempo) {
-      if (this.resultado === null) this.eletron.seta.rotation.set(0, 0, (tempo / 1000) * 1.6);
+      if (this.resultado === null && !(peg && peg.cursor)) {
+        // spin indefinido: o ponteiro gira sem parar em direções diferentes
+        const t = tempo / 1000;
+        this.giro.set(t * 1.3, t * 0.9, t * 0.5);
+        obj.quaternion.setFromEuler(this.giro);
+      }
     }
   });
 

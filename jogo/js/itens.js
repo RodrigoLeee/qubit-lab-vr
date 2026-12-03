@@ -1,6 +1,7 @@
 // Itens que o jogador pega: a esfera-esponja do chão e as girafas do emaranhamento.
 //
-// Controle: aponte o laser e segure o gatilho; o item vem para a mão. Girar o pulso gira o item.
+// Controle: aponte o laser e segure o gatilho ou o botão lateral (grip); o item vem para a mão.
+// Girar o pulso gira o item.
 // Computador: segure o botão do mouse sobre o item; ele fica na frente da câmera.
 // Ao soltar, cai no chão (cair: true) ou fica flutuando onde está (cair: false).
 
@@ -13,14 +14,17 @@ AFRAME.registerComponent('pegavel', {
     this.quat = new THREE.Quaternion();
     this.euler = new THREE.Euler();
     this.aoSoltar = () => this.soltar();
-    this.el.addEventListener('mousedown', (e) => this.pegar(e.detail && e.detail.cursorEl));
+    this.eventoSoltar = 'mouseup';
+    // gatilho (ou mouse) vira 'mousedown' pelo cursor; o botão lateral (grip) chega como 'agarrar'
+    this.el.addEventListener('mousedown', (e) => this.pegar(e.detail && e.detail.cursorEl, 'mouseup'));
+    this.el.addEventListener('agarrar', (e) => this.pegar(e.detail.cursorEl, e.detail.soltar));
     // Ao trocar de mapa, o item que estava na mão é solto.
     this.el.sceneEl.addEventListener('mapa-mudou', () => {
       if (this.cursor) this.soltar();
     });
   },
 
-  pegar: function (cursor) {
+  pegar: function (cursor, eventoSoltar) {
     if (this.cursor || !cursor || !this.el.classList.contains('interagivel')) return;
     this.cursor = cursor;
     this.queda = null;
@@ -32,14 +36,16 @@ AFRAME.registerComponent('pegavel', {
       cursor.object3D.attach(obj);
       obj.position.set(0, -0.06, -0.14);
     }
-    cursor.addEventListener('mouseup', this.aoSoltar);
+    this.eventoSoltar = eventoSoltar || 'mouseup';
+    cursor.addEventListener(this.eventoSoltar, this.aoSoltar);
     QL.vibrar(cursor, 0.5, 40);
+    this.el.emit('item-pego');
   },
 
   soltar: function () {
     const cursor = this.cursor;
     if (!cursor) return;
-    cursor.removeEventListener('mouseup', this.aoSoltar);
+    cursor.removeEventListener(this.eventoSoltar, this.aoSoltar);
     this.cursor = null;
     const obj = this.el.object3D;
     this.el.parentEl.object3D.attach(obj);
@@ -63,5 +69,16 @@ AFRAME.registerComponent('pegavel', {
       obj.quaternion.copy(this.quat);
       this.queda = null;
     }
+  }
+});
+
+// No controle: o botão lateral (grip) agarra o que o laser estiver apontando e solta ao largar.
+AFRAME.registerComponent('agarrar-grip', {
+  init: function () {
+    this.el.addEventListener('gripdown', () => {
+      const raio = this.el.components.raycaster;
+      const alvo = raio && raio.intersectedEls[0];
+      if (alvo) alvo.emit('agarrar', { cursorEl: this.el, soltar: 'gripup' });
+    });
   }
 });

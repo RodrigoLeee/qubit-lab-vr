@@ -341,54 +341,6 @@ AFRAME.registerComponent('plataforma-neon', {
   }
 });
 
-// Névoa rasteira: camadas de fumaça translúcida que deslizam devagar perto do chão.
-AFRAME.registerComponent('nevoa-baixa', {
-  schema: { tamanho: { default: 38 }, cor: { default: '#5a8cff' }, camadas: { default: 4 } },
-  init: function () {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 512;
-    const ctx = canvas.getContext('2d');
-    // manchas suaves repetidas nas bordas para a textura emendar sem costura
-    for (let i = 0; i < 70; i++) {
-      const x = Math.random() * 512, y = Math.random() * 512, r = 40 + Math.random() * 110;
-      for (const dx of [-512, 0, 512]) for (const dy of [-512, 0, 512]) {
-        const g = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
-        g.addColorStop(0, 'rgba(255,255,255,0.16)');
-        g.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = g;
-        ctx.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
-      }
-    }
-    this.camadas = [];
-    const grupo = new THREE.Group();
-    const { tamanho, cor, camadas } = this.data;
-    for (let i = 0; i < camadas; i++) {
-      const textura = new THREE.CanvasTexture(canvas);
-      textura.wrapS = textura.wrapT = THREE.RepeatWrapping;
-      textura.repeat.set(3, 3);
-      const material = new THREE.MeshBasicMaterial({
-        map: textura, color: cor, transparent: true, opacity: 0.4 - i * 0.07,
-        depthWrite: false, fog: false, side: THREE.DoubleSide
-      });
-      const malha = new THREE.Mesh(new THREE.PlaneGeometry(tamanho, tamanho), material);
-      malha.rotation.x = -Math.PI / 2;
-      malha.position.y = 0.35 + i * 0.3;
-      malha.renderOrder = 2;
-      grupo.add(malha);
-      this.camadas.push({ textura, vx: (i % 2 ? -1 : 1) * (0.004 + i * 0.002), vy: 0.003 - i * 0.001 });
-    }
-    this.el.setObject3D('mesh', grupo);
-  },
-  tick: function (t, dt) {
-    if (!this.el.object3D.visible || !QL.visivel(this.el.object3D)) return;
-    const s = dt / 1000;
-    this.camadas.forEach((c) => {
-      c.textura.offset.x += c.vx * s;
-      c.textura.offset.y += c.vy * s;
-    });
-  }
-});
-
 // ---------- Jogador ----------
 
 // Move o rig do jogador: deslize suave no computador, teleporte instantâneo no VR.

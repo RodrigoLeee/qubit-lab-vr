@@ -139,6 +139,9 @@
       cor: { default: '#00ffff' }, // cor da luz central
       ceu: { default: 'espaco' }, // espaco | galaxia | sol | fechado
       nevoa: { default: 0.015 },
+      // névoa linear: limpa até 'nevoaPerto' metros do jogador e total em 'nevoaLonge'
+      nevoaPerto: { default: 0 },
+      nevoaLonge: { default: 0 },
       corNevoa: { default: '#020818' }
     }
   });
@@ -181,7 +184,9 @@
       if (galaxia) galaxia.object3D.visible = cfg.ceu === 'galaxia';
       const sol = document.querySelector('#ceu-sol');
       if (sol) sol.object3D.visible = cfg.ceu === 'sol';
-      this.el.setAttribute('fog', { color: cfg.corNevoa, density: cfg.nevoa });
+      this.el.setAttribute('fog', cfg.nevoaLonge > 0
+        ? { type: 'linear', color: cfg.corNevoa, near: cfg.nevoaPerto, far: cfg.nevoaLonge }
+        : { type: 'exponential', color: cfg.corNevoa, density: cfg.nevoa });
       const luz = document.querySelector('#luz-centro');
       if (luz) luz.setAttribute('light', 'color', cfg.cor);
 
