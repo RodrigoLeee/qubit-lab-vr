@@ -45,15 +45,15 @@ QL.irPara = function (destino) {
 
 // ---------- Céu ----------
 
-// Estrelas espalhadas no hemisfério de cima.
+// Estrelas espalhadas no hemisfério de cima (ou em volta toda, no espaço).
 AFRAME.registerComponent('estrelas', {
-  schema: { quantidade: { default: 800 }, raio: { default: 90 } },
+  schema: { quantidade: { default: 800 }, raio: { default: 90 }, esfera: { default: false } },
   init: function () {
-    const { quantidade, raio } = this.data;
+    const { quantidade, raio, esfera } = this.data;
     const posicoes = new Float32Array(quantidade * 3);
     for (let i = 0; i < quantidade; i++) {
       const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(Math.random() * 0.95);
+      const phi = esfera ? Math.acos(2 * Math.random() - 1) : Math.acos(Math.random() * 0.95);
       posicoes[i * 3] = raio * Math.sin(phi) * Math.cos(theta);
       posicoes[i * 3 + 1] = raio * Math.cos(phi);
       posicoes[i * 3 + 2] = raio * Math.sin(phi) * Math.sin(theta);
