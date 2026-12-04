@@ -113,19 +113,20 @@ sala(720, 230, 1200, 600, 'Menu · ponte da nave', 'portas abrem ao chegar perto
 d.line((850, 230, 1070, 230), fill='#7FB8FF', width=10)
 d.text((875, 190), 'janela · Terra', font=fonte(22), fill='#7FB8FF')
 porta(720, 440, True)
-porta(960, 600, False)
+porta(1015, 600, False)
+porta(775, 600, False)
 porta(1200, 440, True)
 jm = (960, 470)
 fonte_sonora(1, 960, 345, 'FX')
 fonte_sonora(2, 765, 440, 'FX')
-fonte_sonora(3, 960, 565, 'FX')
+fonte_sonora(3, 1015, 560, 'FX')
 seta(960, 345, *jm, CAMADA['FX'])
 seta(765, 440, *jm, CAMADA['FX'])
-seta(960, 565, *jm, CAMADA['FX'])
+seta(1015, 560, *jm, CAMADA['FX'])
 jogador(*jm)
 vira(1045, 470)
 d.text((1005, 395), 'vira para a porta', font=fonte(20), fill='#FFD23D')
-cabeca(1000, 520, [(4, 'FX')])
+cabeca(742, 530, [(4, 'FX'), (15, 'TRILHA')])
 
 # ---------- Quântico ----------
 sala(130, 230, 610, 760, '1 · Quântico', 'sala fechada com névoa em volta do jogador')
@@ -143,18 +144,25 @@ jogador(*jq)
 vira(550, 540)
 d.text((420, 600), 'vira para onde', font=fonte(20), fill='#FFD23D')
 d.text((420, 622), 'a girafa aparece', font=fonte(20), fill='#FFD23D')
-cabeca(155, 694, [(5, 'VO'), (6, 'TRILHA'), (9, 'SIL'), (12, 'FX')])
+cabeca(155, 694, [(5, 'VO'), (6, 'TRILHA'), (9, 'SIL'), (12, 'FX'), (15, 'TRILHA')])
 
 # ---------- Qubit ----------
-sala(720, 680, 1200, 1040, '2 · Qubit', 'galáxia rosa; o qubit sobre o pilar')
-jb = (860, 975)
-fonte_sonora(13, 860, 830, 'FX')
-d.ellipse((800, 770, 920, 890), outline='#FF6BF2', width=3)
-seta(860, 830, *jb, CAMADA['FX'], recuo=64)
+sala(840, 680, 1200, 1040, '2 · Qubit', 'galáxia rosa; o qubit no pilar')
+jb = (920, 975)
+fonte_sonora(13, 930, 830, 'FX')
+d.ellipse((870, 770, 990, 890), outline='#FF6BF2', width=3)
+seta(930, 830, *jb, CAMADA['FX'], recuo=64)
 jogador(*jb)
-d.text((945, 805), 'tom de |0⟩ e de |1⟩', font=MATH, fill=TEXTO)
-d.text((945, 835), 'volume = probabilidade', font=fonte(20), fill=SUAVE)
-cabeca(905, 952, [(14, 'FX'), (15, 'TRILHA')])
+d.text((1005, 805), 'tom de |0⟩ e |1⟩', font=MATH, fill=TEXTO)
+d.text((1005, 835), 'volume =', font=fonte(20), fill=SUAVE)
+d.text((1005, 857), 'probabilidade', font=fonte(20), fill=SUAVE)
+cabeca(950, 952, [(14, 'FX'), (15, 'TRILHA')])
+
+# ---------- Assets (galeria) ----------
+sala(130, 800, 610, 1040, '4 · Assets', 'galeria com todos os assets do jogo')
+ja = (540, 960)
+jogador(*ja)
+cabeca(155, 936, [(15, 'TRILHA')])
 
 # ---------- Circuit ----------
 sala(1310, 230, 1790, 600, '3 · Circuit', 'em construção: só a trilha')
@@ -163,9 +171,11 @@ jogador(*jc)
 cabeca(1460, 416, [(15, 'TRILHA')])
 
 # vazamento: o som do destino passa pelo vão aberto (linha 3 vale para as três portas)
-for (x0, y0, x1, y1) in [(610, 440, 720, 440), (1200, 440, 1310, 440), (960, 600, 960, 680)]:
+for (x0, y0, x1, y1) in [(610, 440, 720, 440), (1200, 440, 1310, 440), (1015, 600, 1015, 680),
+                         (775, 600, 775, 920), (775, 920, 610, 920)]:
     d.line((x0, y0, x1, y1), fill='#FF6BF2', width=4)
-d.text((975, 622), 'o som do destino vaza pelo vão aberto (3)', font=fonte(20), fill='#FF6BF2')
+d.text((1030, 622), 'o som do destino vaza', font=fonte(20), fill='#FF6BF2')
+d.text((1030, 644), 'pelo vão aberto (3)', font=fonte(20), fill='#FF6BF2')
 
 # ---------- legenda ----------
 lx, ly = 1310, 680

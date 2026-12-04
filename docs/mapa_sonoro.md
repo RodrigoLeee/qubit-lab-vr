@@ -6,7 +6,7 @@ Atividade da aula 3 de Experiências Imersivas (*Som, presença e construção m
 
 ![Mapa sonoro sobre a planta das salas](imagens/mapa-sonoro.png)
 
-A planta é a da aula 2 ([`planta-salas.jpg`](imagens/planta-salas.jpg)), atualizada com o que mudou desde então: o menu virou a ponte de uma nave, e cada sala é alcançada por uma porta. Cada número no mapa é uma linha do inventário abaixo.
+A planta é a da aula 2 ([`planta-salas.jpg`](imagens/planta-salas.jpg)), atualizada com o que mudou desde então: o menu virou a ponte de uma nave, e cada sala é alcançada por uma porta, incluindo a fase Assets, a galeria com todos os assets do jogo. Cada número no mapa é uma linha do inventário abaixo.
 
 - **Fontes no espaço:** os círculos marcam onde o som nasce. As setas tracejadas mostram a direção de chegada até o jogador (o ponto de escuta).
 - **Onde o corpo se vira:** no menu, ao ouvir uma porta abrir de lado (2) ou o som de uma sala vazar pelo vão (3); no Quântico, para onde a girafa aparece na medição (8) e para cada girafa emaranhada (11).
@@ -23,7 +23,7 @@ Camada: voz (VO), efeito (FX) ou trilha. Regime: diegético (no mundo da cena), 
 | 2 | Porta abrindo | FX (foley: pistão pneumático) | Diegético | Jogador a menos de 2 m de uma porta | Posicional na porta; binaural no Quest | **Narrativa:** anuncia a passagem. Vindo de um lado, faz o corpo se virar para a porta que abriu. |
 | 3 | Sala de destino pelo vão | Trilha e FX da sala de destino | Diegético | Porta aberta; o volume cresce ao se aproximar | Posicional no vão da porta; binaural no Quest | **Narrativa:** a sala é ouvida antes de ser vista, como o trovão do exemplo da aula. Liga as salas em um único lugar. |
 | 4 | Bipe de interface | FX (sintetizado) | Não diegético | Apontar e confirmar um botão | Estéreo, junto com a vibração do controle | **Ambiental:** confirma a ação sem tirar os olhos do conteúdo. |
-| 5 | Narração dos fenômenos | VO (narrador, gerada no ElevenLabs) | Não diegético | Escolher um fenômeno na barra lateral | Estéreo, preso à cabeça | **Narrativa:** entrega a teoria sem exigir leitura. É o texto fixo do painel, uma voz de fora do mundo, como um guia. |
+| 5 | Narração dos fenômenos | VO (narrador, gerada no ElevenLabs) | Não diegético | Entrar no Quântico ou escolher um fenômeno na barra lateral | Estéreo, preso à cabeça | **Narrativa:** entrega a teoria sem exigir leitura. É o texto fixo do painel, uma voz de fora do mundo, como um guia. |
 | 6 | Ambiente da sala com névoa | Trilha (drone grave) | Não diegético | Entrar no Quântico; toca em laço | Estéreo, preso à cabeça | **Ambiental:** cria mistério e foco. Baixa durante a narração para a voz ficar clara. |
 | 7 | Girafa de borracha | FX (foley: apertar borracha) | Diegético | Pegar ou soltar uma girafa | Posicional na girafa; binaural no Quest | **Ambiental:** dá matéria ao objeto. O som confirma que a girafa é de borracha e torna o mundo plausível. |
 | 8 | Colapso da superposição | FX (sintetizado, um estalo curto) | Diegético | Medir, ao apostar em uma girafa | Posicional onde a girafa aparece; binaural no Quest | **Narrativa:** o som nasce no lugar escolhido pela medição, e o corpo se vira para lá antes de ver. |
@@ -33,7 +33,16 @@ Camada: voz (VO), efeito (FX) ou trilha. Regime: diegético (no mundo da cena), 
 | 12 | Pulsação ao afastar as girafas | FX (sintetizado) | Metadiegético | Girafas a mais de 3 m uma da outra | Estéreo, preso à cabeça | **Narrativa:** um som interno de tensão, como se fosse de quem joga, enquanto a ligação é esticada. |
 | 13 | Voz do qubit | FX (sintetizado, contínuo) | Diegético | Sempre no mapa Qubit; muda ao girar a seta | Posicional no qubit; binaural no Quest | **Narrativa:** sonificação do estado. Um tom para \|0⟩ e outro para \|1⟩, com o volume de cada um igual à sua probabilidade: a superposição é ouvida como mistura. |
 | 14 | Acerto do desafio | FX (sintetizado) | Não diegético | Encontrar o estado pedido | Estéreo, preso à cabeça | **Narrativa:** recompensa o acerto e fecha o desafio. |
-| 15 | Trilha de cada sala | Trilha (licenciada sem royalties) | Não diegético | Entrar no menu, no Qubit ou no Circuit | Estéreo, preso à cabeça | **Ambiental:** dá identidade a cada sala: calma na nave, espacial no Qubit e *synthwave* no Circuit. |
+| 15 | Trilha do jogo | Trilha (duas faixas em laço: *Signal* e *In Orbit*) | Não diegético | Primeiro clique ou entrar no VR; quando uma faixa termina, começa a outra | Estéreo, preso à cabeça; baixa durante a narração | **Ambiental:** dá unidade às salas, que passam a ser um só lugar com a mesma música, e cria o clima espacial da nave. Baixa quando o narrador fala para a voz ficar clara. |
+
+### Já no jogo
+
+| # | Asset | Arquivos |
+|---|---|---|
+| 5 | Narração dos fenômenos | `jogo/assets/audio/superposicao.mp3`, `medicao.mp3`, `emaranhamento.mp3` |
+| 15 | Trilha do jogo | `jogo/assets/audio/trilha-signal.mp3`, `trilha-orbit.mp3` |
+
+Os outros sons do inventário são os próximos a entrar.
 
 ## 3. Formato de áudio
 
