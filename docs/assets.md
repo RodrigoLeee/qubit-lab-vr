@@ -80,6 +80,8 @@ jogo/
 
 ## 5. Inventário de assets
 
+Todos os assets podem ser vistos no próprio jogo, na fase **Assets** (quarta porta da ponte da nave): cada um gira sobre um pedestal com o nome e a origem.
+
 ### Modelos 3D (Blender)
 
 Todos gerados por script Python no Blender, o que permite refazer e ajustar cada um.
@@ -89,7 +91,7 @@ Todos gerados por script Python no Blender, o que permite refazer e ajustar cada
 | Girafa de borracha | `assets/models/pelucia-girafa.glb` | 4.148 | Quântico: superposição e emaranhamento | [`itens_quantico.py`](../assets-fonte/scripts/itens_quantico.py) |
 | Ponte da nave | `assets/models/nave-menu.glb` | 580 | Menu | [`nave_menu.py`](../assets-fonte/scripts/nave_menu.py) |
 | Porta da nave (moldura, folha e campo) | `assets/models/porta-nave.glb` | 246 | Menu: uma porta por modo | [`nave_menu.py`](../assets-fonte/scripts/nave_menu.py) |
-| Esfera de esponja com ponteiro | `assets/models/esfera-esponja.glb` | 1.506 | Substituída pela esfera de metal na medição | [`itens_quantico.py`](../assets-fonte/scripts/itens_quantico.py) |
+| Esfera de esponja com ponteiro | `assets/models/esfera-esponja.glb` | 1.506 | Fase Assets (na medição, foi substituída pela esfera de metal) | [`itens_quantico.py`](../assets-fonte/scripts/itens_quantico.py) |
 
 ### Texturas assadas
 
@@ -105,4 +107,9 @@ Pelo critério da seção 1, ficam em código os objetos que representam dados o
 
 ### Sons
 
-O inventário de assets sonoros está em [`mapa_sonoro.md`](mapa_sonoro.md).
+| Arquivo | Uso |
+|---|---|
+| `assets/audio/trilha-signal.mp3`, `assets/audio/trilha-orbit.mp3` | Trilha: as duas faixas tocam em laço, alternando |
+| `assets/audio/superposicao.mp3`, `medicao.mp3`, `emaranhamento.mp3` | Narração dos textos fixos do Quântico (ElevenLabs) |
+
+O inventário completo de assets sonoros, com os que ainda serão feitos, está em [`mapa_sonoro.md`](mapa_sonoro.md).

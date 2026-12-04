@@ -11,6 +11,7 @@
     <script src="js/itens.js"></script>
     <script src="js/quantico.js"></script>
     <script src="js/nave.js"></script>
+    <script src="js/galeria.js"></script>
     <script src="js/som.js"></script>
   </head>
   <body>
@@ -27,6 +28,7 @@
         <a-asset-item id="modelo-girafa" src="assets/models/pelucia-girafa.glb"></a-asset-item>
         <a-asset-item id="modelo-nave" src="assets/models/nave-menu.glb"></a-asset-item>
         <a-asset-item id="modelo-porta" src="assets/models/porta-nave.glb"></a-asset-item>
+        <a-asset-item id="modelo-esponja" src="assets/models/esfera-esponja.glb"></a-asset-item>
       </a-assets>
 
       <!-- Espaço visto da nave do menu: estrelas em volta e a Terra ao longe, pela janela -->
@@ -48,7 +50,7 @@
 
       <!-- ===== Mapa: Menu (ponte da nave) ===== -->
       <!-- A janela fica na frente; as portas levam a cada modo: Quântico à esquerda,
-           Qubit atrás e Circuit à direita. Elas abrem quando o jogador chega perto. -->
+           Qubit e Assets atrás e Circuit à direita. Elas abrem quando o jogador chega perto. -->
       <a-entity mapa="nome: menu; tamanho: 10; inicioZ: 1; cor: #ffffff; nevoa: 0.0001; corNevoa: #01020a">
         <a-entity gltf-model="#modelo-nave"></a-entity>
         <a-entity light="type: point; color: #ffffff; intensity: 1.2; distance: 14" position="0 3 0"></a-entity>
@@ -61,8 +63,13 @@
                     position="0 2.375 0.17"></a-entity>
         </a-entity>
         <a-entity class="botao" porta-mapa="destino: qubit" gltf-model="#modelo-porta"
-                  position="0 0 4.82" rotation="0 180 0">
+                  position="1.6 0 4.82" rotation="0 180 0">
           <a-entity botao-neon="texto: 2. Qubit; largura: 1.1; altura: 0.26; tamanhoTexto: 0.55; cor: #e8eef5"
+                    position="0 2.375 0.17"></a-entity>
+        </a-entity>
+        <a-entity class="botao" porta-mapa="destino: galeria" gltf-model="#modelo-porta"
+                  position="-1.6 0 4.82" rotation="0 180 0">
+          <a-entity botao-neon="texto: 4. Assets; largura: 1.1; altura: 0.26; tamanhoTexto: 0.55; cor: #e8eef5"
                     position="0 2.375 0.17"></a-entity>
         </a-entity>
         <a-entity class="botao" porta-mapa="destino: circuit" gltf-model="#modelo-porta"
@@ -159,6 +166,40 @@
 
         <a-entity class="botao" position="-1.2 0.03 0.6" rotation="-90 0 0"
                   botao-neon="texto: MENU; largura: 1.2; altura: 0.5; tamanhoTexto: 0.5; cor: #ff2bd6; acao: mapa:menu"></a-entity>
+      </a-entity>
+
+      <!-- ===== Mapa: Assets (galeria) ===== -->
+      <!-- Todos os assets do jogo, cada um sobre um pedestal, em arco na frente do jogador,
+           com o espaço e a Terra ao fundo. Modelos do Blender e objetos feitos em código. -->
+      <a-entity mapa="nome: galeria; tamanho: 12; inicioZ: 3.3; cor: #00ffff; ceu: espaco; nevoa: 0.004; corNevoa: #01020a">
+        <a-entity plataforma-neon="tamanho: 12; cor: #00ffff"></a-entity>
+        <a-entity light="type: hemisphere; color: #ffffff; groundColor: #1a2a50; intensity: 1.1"></a-entity>
+        <a-entity light="type: directional; color: #fff4e0; intensity: 1.4" position="2 4 3"></a-entity>
+
+        <a-entity botao-neon="texto: ASSETS; subtexto: Tudo o que foi criado para o Qubit Lab VR; largura: 2.6; altura: 0.6; tamanhoTexto: 0.45; cor: #00ffff"
+                  position="0 2.9 -2.2"></a-entity>
+
+        <a-entity vitrine="modelo: #modelo-girafa; tamanho: 0.55; titulo: Girafa de borracha; detalhe: Blender · 4.148 triângulos; cor: #ffd23d"
+                  position="-3.1 0 0.9" rotation="0 60 0"></a-entity>
+        <a-entity vitrine="modelo: #modelo-esponja; tamanho: 0.5; titulo: Esfera de esponja; detalhe: Blender · 1.506 triângulos; cor: #ffd23d"
+                  position="-2.55 0 -0.6" rotation="0 40 0"></a-entity>
+        <a-entity vitrine="modelo: #modelo-porta; tamanho: 1.0; titulo: Porta da nave; detalhe: Blender · 246 triângulos; cor: #e8eef5; velocidade: 14"
+                  position="-1.35 0 -1.55" rotation="0 20 0"></a-entity>
+        <a-entity vitrine="modelo: #modelo-nave; tamanho: 1.15; titulo: Ponte da nave; detalhe: Blender · 580 triângulos; cor: #e8eef5; velocidade: 10"
+                  position="0 0 -1.9"></a-entity>
+        <a-entity vitrine="modelo: metal; tamanho: 0.8; titulo: Esfera de metal; detalhe: Código · seta neon; cor: #00ffff"
+                  position="1.35 0 -1.55" rotation="0 -20 0"></a-entity>
+        <a-entity vitrine="titulo: Terra; detalhe: Código · ruído procedural; cor: #7fb8ff"
+                  position="2.55 0 -0.6" rotation="0 -40 0">
+          <a-entity terra="raio: 0.28" girar-lento position="0 1.24 0"></a-entity>
+        </a-entity>
+        <a-entity vitrine="titulo: Qubit; detalhe: Código · esfera de Bloch; cor: #ff2bd6"
+                  position="3.1 0 0.9" rotation="0 -60 0">
+          <a-entity qubit="raio: 0.27; theta: 60; phi: 30" position="0 1.2 0"></a-entity>
+        </a-entity>
+
+        <a-entity class="botao" position="0 0.03 2.1" rotation="-90 0 0"
+                  botao-neon="texto: MENU; largura: 1.2; altura: 0.5; tamanhoTexto: 0.5; cor: #00ffff; acao: mapa:menu"></a-entity>
       </a-entity>
 
       <!-- ===== Mapa: Circuit (plataforma grande) ===== -->

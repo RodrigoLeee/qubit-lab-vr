@@ -851,5 +851,5 @@
     }
   });
 
-  QL.fenomenos = { rotulo, criarEletron, ouvirAcoes, CIANO, MAGENTA };
+  QL.fenomenos = { rotulo, criarEletron, ouvirAcoes, criarEsferaMetal, ambienteMetal: obterAmbienteMetal, CIANO, MAGENTA };
 })();
