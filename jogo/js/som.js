@@ -39,14 +39,27 @@
 
       // Um gesto libera o áudio e começa a trilha; se o navegador recusar, tenta no próximo.
       const liberar = () => {
+        const ctx = THREE.AudioContext.getContext();
+        if (ctx.state === 'suspended') ctx.resume();
         if (this.faixas.some((a) => !a.paused)) return;
         this.tocarTrilha();
       };
       ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, liberar));
       this.el.addEventListener('enter-vr', liberar);
 
+      // Bipe de interface (não diegético, estéreo): confirma o clique em qualquer botão.
+      this.bipe = new Audio(arquivo('bipe'));
+      this.bipe.preload = 'auto';
+      this.bipe.volume = 0.5;
+
+      // Porta abrindo (diegético, posicional): o som sai da própria porta, e o motor
+      // calcula de que lado ele chega a cada giro da cabeça (HRTF no Quest).
+      this.portas = new Map();
+      this.el.addEventListener('porta-abrindo', (e) => this.tocarPorta(e.target));
+
       // Escolher um fenômeno na barra do Quântico: narra o texto dele.
       this.el.addEventListener('botao-acao', (e) => {
+        this.tocarBipe();
         const acao = e.detail.acao;
         if (acao.startsWith('foco:')) this.narrar(acao.slice(5));
       });
@@ -67,6 +80,38 @@
       const a = this.faixas[this.faixaAtual];
       a.currentTime = 0;
       a.play().catch(() => {});
+    },
+
+    tocarBipe: function () {
+      this.bipe.currentTime = 0;
+      this.bipe.play().catch(() => {});
+    },
+
+    tocarPorta: function (portaEl) {
+      if (!this.ouvinte) {
+        // o ouvinte fica na câmera: é a cabeça de quem joga
+        this.ouvinte = new THREE.AudioListener();
+        this.el.camera.add(this.ouvinte);
+        this.bufferPorta = null;
+        new THREE.AudioLoader().load(arquivo('porta'), (b) => {
+          this.bufferPorta = b;
+          if (this.pendente) this.tocarPorta(this.pendente);
+          this.pendente = null;
+        });
+      }
+      if (!this.bufferPorta) { this.pendente = portaEl; return; }
+      let som = this.portas.get(portaEl);
+      if (!som) {
+        som = new THREE.PositionalAudio(this.ouvinte);
+        som.setBuffer(this.bufferPorta);
+        som.setRefDistance(1.5);
+        som.setVolume(1.2);
+        som.position.set(0, 1.4, 0); // na altura da folha da porta
+        portaEl.object3D.add(som);
+        this.portas.set(portaEl, som);
+      }
+      if (som.isPlaying) som.stop();
+      som.play();
     },
 
     volumeTrilha: function (v) {

@@ -111,5 +111,7 @@ Pelo critério da seção 1, ficam em código os objetos que representam dados o
 |---|---|
 | `assets/audio/trilha-signal.mp3`, `assets/audio/trilha-orbit.mp3` | Trilha: as duas faixas tocam em laço, alternando |
 | `assets/audio/superposicao.mp3`, `medicao.mp3`, `emaranhamento.mp3` | Narração dos textos fixos do Quântico (ElevenLabs) |
+| `assets/audio/porta.mp3` | Porta da nave abrindo, posicional (sai da própria porta) |
+| `assets/audio/bipe.mp3` | Bipe de interface ao clicar em um botão |
 
 O inventário completo de assets sonoros, com os que ainda serão feitos, está em [`mapa_sonoro.md`](mapa_sonoro.md).

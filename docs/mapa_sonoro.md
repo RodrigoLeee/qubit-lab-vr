@@ -20,9 +20,9 @@ Camada: voz (VO), efeito (FX) ou trilha. Regime: diegético (no mundo da cena), 
 | # | Asset | Camada | Regime | Gatilho | Formato e dispositivo | Justificativa |
 |---|-------|--------|--------|---------|-----------------------|---------------|
 | 1 | Zumbido da nave | FX (sintetizado) | Diegético | Entrar no menu; toca em laço | Posicional no console da ponte; binaural no Quest | **Ambiental:** estabelece o lugar. Pela escuta causal, um zumbido grave é lido como uma sala de máquinas, e a ponte passa a ser uma nave em funcionamento. |
-| 2 | Porta abrindo | FX (foley: pistão pneumático) | Diegético | Jogador a menos de 2 m de uma porta | Posicional na porta; binaural no Quest | **Narrativa:** anuncia a passagem. Vindo de um lado, faz o corpo se virar para a porta que abriu. |
+| 2 | Porta abrindo | FX (laser curto que some) | Diegético | Jogador a menos de 2 m de uma porta, ou clicar nela | Posicional na porta; binaural no Quest | **Narrativa:** anuncia a passagem. Vindo de um lado, faz o corpo se virar para a porta que abriu. |
 | 3 | Sala de destino pelo vão | Trilha e FX da sala de destino | Diegético | Porta aberta; o volume cresce ao se aproximar | Posicional no vão da porta; binaural no Quest | **Narrativa:** a sala é ouvida antes de ser vista, como o trovão do exemplo da aula. Liga as salas em um único lugar. |
-| 4 | Bipe de interface | FX (sintetizado) | Não diegético | Apontar e confirmar um botão | Estéreo, junto com a vibração do controle | **Ambiental:** confirma a ação sem tirar os olhos do conteúdo. |
+| 4 | Bipe de interface | FX (laser curto, variação mais aguda) | Não diegético | Clicar em qualquer botão | Estéreo, junto com a vibração do controle | **Ambiental:** confirma a ação sem tirar os olhos do conteúdo. |
 | 5 | Narração dos fenômenos | VO (narrador, gerada no ElevenLabs) | Não diegético | Entrar no Quântico ou escolher um fenômeno na barra lateral | Estéreo, preso à cabeça | **Narrativa:** entrega a teoria sem exigir leitura. É o texto fixo do painel, uma voz de fora do mundo, como um guia. |
 | 6 | Ambiente da sala com névoa | Trilha (drone grave) | Não diegético | Entrar no Quântico; toca em laço | Estéreo, preso à cabeça | **Ambiental:** cria mistério e foco. Baixa durante a narração para a voz ficar clara. |
 | 7 | Girafa de borracha | FX (foley: apertar borracha) | Diegético | Pegar ou soltar uma girafa | Posicional na girafa; binaural no Quest | **Ambiental:** dá matéria ao objeto. O som confirma que a girafa é de borracha e torna o mundo plausível. |
@@ -39,6 +39,8 @@ Camada: voz (VO), efeito (FX) ou trilha. Regime: diegético (no mundo da cena), 
 
 | # | Asset | Arquivos |
 |---|---|---|
+| 2 | Porta abrindo | `jogo/assets/audio/porta.mp3`, tocado como som posicional na porta que abre |
+| 4 | Bipe de interface | `jogo/assets/audio/bipe.mp3` |
 | 5 | Narração dos fenômenos | `jogo/assets/audio/superposicao.mp3`, `medicao.mp3`, `emaranhamento.mp3` |
 | 15 | Trilha do jogo | `jogo/assets/audio/trilha-signal.mp3`, `trilha-orbit.mp3` |
 
