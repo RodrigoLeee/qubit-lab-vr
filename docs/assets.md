@@ -77,3 +77,32 @@ jogo/
 | Qubit | Esfera de Bloch, vetor, ciclo trigonométrico, painel | Pedestal |
 | Quântico | Representações dos fenômenos (superposição, emaranhamento, interferência) | Ambientação do mapa |
 | Circuit | Fios de luz e estado atravessando o circuito | Bancada e portas quânticas como peças encaixáveis |
+
+## 5. Inventário de assets
+
+### Modelos 3D (Blender)
+
+Todos gerados por script Python no Blender, o que permite refazer e ajustar cada um.
+
+| Asset | Arquivo no jogo | Triângulos | Onde aparece | Script de origem |
+|---|---|---|---|---|
+| Girafa de borracha | `assets/models/pelucia-girafa.glb` | 4.148 | Quântico: superposição e emaranhamento | [`itens_quantico.py`](../assets-fonte/scripts/itens_quantico.py) |
+| Ponte da nave | `assets/models/nave-menu.glb` | 580 | Menu | [`nave_menu.py`](../assets-fonte/scripts/nave_menu.py) |
+| Porta da nave (moldura, folha e campo) | `assets/models/porta-nave.glb` | 246 | Menu: uma porta por modo | [`nave_menu.py`](../assets-fonte/scripts/nave_menu.py) |
+| Esfera de esponja com ponteiro | `assets/models/esfera-esponja.glb` | 1.506 | Substituída pela esfera de metal na medição | [`itens_quantico.py`](../assets-fonte/scripts/itens_quantico.py) |
+
+### Texturas assadas
+
+| Textura | Uso |
+|---|---|
+| `casco-paineis.png` | Chapas do casco da nave e das portas |
+| `esponja.png` | Superfície da esfera de esponja |
+| `metal-painel.png`, `circuito.png` | Primeira versão das portas e da bancada |
+
+### Gerados em código
+
+Pelo critério da seção 1, ficam em código os objetos que representam dados ou que se beneficiam de variação procedural: a Terra (continentes e nuvens por ruído), a galáxia em espiral, o céu de nascer do sol, as estrelas, a esfera de metal com a seta neon, a esfera de Bloch e as plataformas neon.
+
+### Sons
+
+O inventário de assets sonoros está em [`mapa_sonoro.md`](mapa_sonoro.md).
