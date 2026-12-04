@@ -280,6 +280,9 @@
       const d = Math.hypot(this.posCamera.x - this.posPorta.x, this.posCamera.z - this.posPorta.z);
 
       const abrir = this.indo || d < this.data.abrir;
+      // avisa quando a porta começa a abrir (o som da porta sai dela, em js/som.js)
+      if (abrir && !this.abrindo) this.el.emit('porta-abrindo');
+      this.abrindo = abrir;
       const passo = Math.min(dt, 50) / this.data.duracao;
       this.abertura = Math.max(0, Math.min(1, this.abertura + (abrir ? passo : -passo)));
       const s = this.abertura * this.abertura * (3 - 2 * this.abertura);
