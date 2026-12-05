@@ -82,6 +82,30 @@ jogo/
 
 Todos os assets podem ser vistos no próprio jogo, na fase **Assets** (quarta porta da ponte da nave): cada um gira sobre um pedestal com o nome e a origem.
 
+![Fase Assets: os sete assets em pedestais, com o espaço e a Terra ao fundo](imagens/assets/galeria-assets.jpg)
+
+### Fotos de cada asset
+
+Capturas feitas no próprio jogo, com o asset na fase Assets ou no lugar onde é usado.
+
+| Girafa de borracha (Blender) | Esfera de esponja (Blender) | Esfera de metal (código) |
+|---|---|---|
+| ![Girafa de borracha](imagens/assets/girafa-borracha.jpg) | ![Esfera de esponja](imagens/assets/esfera-esponja.jpg) | ![Esfera de metal com seta neon](imagens/assets/esfera-metal.jpg) |
+
+| Ponte da nave (Blender) | Porta da nave fechada (Blender) | Porta aberta, com o Quântico pelo vão |
+|---|---|---|
+| ![Ponte da nave com a Terra na janela](imagens/assets/ponte-nave.jpg) | ![Porta 1. Quântico fechada](imagens/assets/porta-nave.jpg) | ![Porta aberta mostrando o Quântico](imagens/assets/porta-nave-aberta.jpg) |
+
+| Terra (código) | Qubit, esfera de Bloch (código) |
+|---|---|
+| ![Terra procedural](imagens/assets/terra.jpg) | ![Qubit na esfera de Bloch](imagens/assets/qubit-bloch.jpg) |
+
+### Cenários de cada sala (código)
+
+| Quântico: névoa azul | Qubit: galáxia rosa | Circuit: nascer do sol |
+|---|---|---|
+| ![Névoa azul do Quântico](imagens/assets/nevoa-quantico.jpg) | ![Galáxia rosa do Qubit](imagens/assets/ceu-galaxia.jpg) | ![Nascer do sol do Circuit](imagens/assets/ceu-nascer-do-sol.jpg) |
+
 ### Modelos 3D (Blender)
 
 Todos gerados por script Python no Blender, o que permite refazer e ajustar cada um.
