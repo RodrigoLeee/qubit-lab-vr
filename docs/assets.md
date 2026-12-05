@@ -116,7 +116,7 @@ Todos gerados por script Python no Blender, o que permite refazer e ajustar cada
 | Girafa de borracha | `assets/models/pelucia-girafa.glb` | 4.148 | Quântico: superposição e emaranhamento | [`itens_quantico.py`](../assets-fonte/scripts/itens_quantico.py) |
 | Ponte da nave | `assets/models/nave-menu.glb` | 580 | Menu | [`nave_menu.py`](../assets-fonte/scripts/nave_menu.py) |
 | Porta da nave (moldura, folha e campo) | `assets/models/porta-nave.glb` | 246 | Menu: uma porta por modo | [`nave_menu.py`](../assets-fonte/scripts/nave_menu.py) |
-| Esfera de esponja com ponteiro | `assets/models/esfera-esponja.glb` | 1.506 | Fase Assets (na medição, foi substituída pela esfera de metal) | [`itens_quantico.py`](../assets-fonte/scripts/itens_quantico.py) |
+| Esfera de esponja com ponteiro | `assets/models/esfera-esponja.glb` | 1.506 | Fase Assets, como primeira versão da medição (no jogo, foi substituída pela esfera de metal) | [`itens_quantico.py`](../assets-fonte/scripts/itens_quantico.py) |
 
 O script [`modelos.py`](../assets-fonte/scripts/modelos.py) também modela o pedestal do qubit e a bancada de experimentos do Circuit, que ainda não estão no jogo.
 
