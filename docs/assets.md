@@ -117,6 +117,22 @@ Todos gerados por script Python no Blender, o que permite refazer e ajustar cada
 | Porta da nave (moldura, folha e campo) | `assets/models/porta-nave.glb` | 246 | Menu: uma porta por modo | [`nave_menu.py`](../assets-fonte/scripts/nave_menu.py) |
 | Esfera de esponja com ponteiro | `assets/models/esfera-esponja.glb` | 1.506 | Fase Assets (na medição, foi substituída pela esfera de metal) | [`itens_quantico.py`](../assets-fonte/scripts/itens_quantico.py) |
 
+### Animação da porta
+
+A porta da nave é o único asset com animação feita no Blender. A animação tem duas partes:
+
+1. **No Blender:** o modelo é dividido em três partes com nome, que viram nós do `.glb`:
+   - **`moldura`:** batentes e verga, fixa;
+   - **`folha`:** a parte que se move, com o pivô no topo do vão;
+   - **`campo`:** o plano atrás da folha, onde aparece o mapa de destino.
+
+   A folha tem duas *actions* com quadros-chave, **Abrir** e **Fechar**: a escala vertical vai de 1 a 0 (e volta) em 20 quadros a 30 fps. Como o pivô está no topo, a folha sobe e some dentro da verga, como uma porta de nave. As *actions* são exportadas no `.glb` pelo script [`nave_menu.py`](../assets-fonte/scripts/nave_menu.py).
+2. **No jogo:** o componente `porta-mapa` ([`nave.js`](../jogo/js/nave.js)) faz o mesmo movimento por código, a cada quadro, em vez de tocar a *action* pronta. Assim a abertura depende do corpo de quem joga:
+   - a porta abre quando o jogador chega a menos de 2 m, ou quando clica nela, em 0,65 s, com uma curva suave (*smoothstep*) no começo e no fim;
+   - se o jogador se afasta no meio do caminho, ela volta a fechar do ponto em que estava;
+   - enquanto abre, o vão mostra ao vivo o mapa de destino, e o som da porta sai da própria porta;
+   - com a porta toda aberta e o jogador a menos de 0,6 m, ele passa para o mapa de destino.
+
 ### Texturas assadas
 
 | Textura | Uso |
