@@ -57,15 +57,16 @@ O jogo usa duas fontes de objetos 3D:
 
 ```
 assets-fonte/              arquivos de trabalho (não carregados pelo jogo)
-  blender/                 .blend de cada modelo
+  blender/                 .blend de cada modelo, incluindo as versões antigas
+  scripts/                 scripts Python que geram modelos, texturas e o mapa sonoro
+  texturas/                texturas assadas no Blender (.png)
 jogo/
   assets/
-    models/                .glb exportados do Blender
-    textures/              .png / .jpg / .ktx2
-    audio/                 .ogg / .mp3
+    models/                .glb exportados do Blender, com as texturas embutidas
+    audio/                 .mp3
 ```
 
-- **`assets-fonte/`** guarda os arquivos editáveis; **`jogo/assets/`** guarda apenas o que o jogo carrega.
+- **`assets-fonte/`** guarda os arquivos editáveis; **`jogo/assets/`** guarda apenas o que o jogo carrega. As texturas vão dentro de cada `.glb`, então o jogo não carrega imagens soltas.
 - **Nomes:** minúsculas, sem acentos, com hífen, descrevendo o objeto (`porta-hadamard.glb`, `bancada-circuit.glb`).
 - **Licenças:** usar apenas assets próprios ou com licença que permita uso (por exemplo, CC0), registrando a origem de cada asset de terceiros.
 
@@ -73,10 +74,10 @@ jogo/
 
 | Modo | Formas geométricas | Assets |
 |---|---|---|
-| Menu | Plataforma, grade, botões neon | Ambientação opcional |
-| Qubit | Esfera de Bloch, vetor, ciclo trigonométrico, painel | Pedestal |
-| Quântico | Representações dos fenômenos (superposição, emaranhamento, interferência) | Ambientação do mapa |
-| Circuit | Fios de luz e estado atravessando o circuito | Bancada e portas quânticas como peças encaixáveis |
+| Menu | Botões neon, Terra e estrelas | Ponte da nave e uma porta por modo |
+| Qubit | Esfera de Bloch, vetor, ciclo trigonométrico, painel e pilar | Nenhum: tudo representa o estado do qubit |
+| Quântico | Representações dos fenômenos e a esfera de metal da medição | Girafa de borracha |
+| Circuit (em desenvolvimento) | Fios de luz e estado atravessando o circuito | Bancada e portas quânticas como peças encaixáveis |
 
 ## 5. Inventário de assets
 
@@ -117,6 +118,18 @@ Todos gerados por script Python no Blender, o que permite refazer e ajustar cada
 | Porta da nave (moldura, folha e campo) | `assets/models/porta-nave.glb` | 246 | Menu: uma porta por modo | [`nave_menu.py`](../assets-fonte/scripts/nave_menu.py) |
 | Esfera de esponja com ponteiro | `assets/models/esfera-esponja.glb` | 1.506 | Fase Assets (na medição, foi substituída pela esfera de metal) | [`itens_quantico.py`](../assets-fonte/scripts/itens_quantico.py) |
 
+O script [`modelos.py`](../assets-fonte/scripts/modelos.py) também modela o pedestal do qubit e a bancada de experimentos do Circuit, que ainda não estão no jogo.
+
+### Versões da porta
+
+A porta passou por três versões até a que está no jogo. Os `.blend` das versões antigas ficam em [`assets-fonte/blender`](../assets-fonte/blender) como registro.
+
+| Versão | Data | Arquivo | Como era | Situação |
+|---|---|---|---|---|
+| Porta de sala | 30/11/2026 | `porta-sala.blend`, gerado por [`porta-sala.py`](../assets-fonte/blender/porta-sala.py) | Moldura fixa e folha com cinco faixas de luz, que sobe e some dentro da verga; quatro *actions* (fechado, abrindo, aberto, fechando), de 1 s cada | Primeiro teste do movimento; não foi exportada para o jogo |
+| Porta neon | 01/12/2026 | `porta-neon.blend`, gerado por [`modelos.py`](../assets-fonte/scripts/modelos.py) | Portal facetado com cantos cortados em 45°, chapas de metal e filetes neon (`metal-painel.png`); mesmo movimento, já com as *actions* Abrir e Fechar | Usada na primeira versão da ponte da nave; trocada pela porta cinza, que combina com o casco |
+| Porta da nave | 03/12/2026 | `porta-nave.blend`, gerado por [`nave_menu.py`](../assets-fonte/scripts/nave_menu.py) | Porta retangular cinza com as chapas do casco (`casco-paineis.png`), no estilo da ponte | Em uso no jogo |
+
 ### Animação da porta
 
 A porta da nave é o único asset com animação feita no Blender. A animação tem duas partes:
@@ -139,7 +152,11 @@ A porta da nave é o único asset com animação feita no Blender. A animação 
 |---|---|
 | `casco-paineis.png` | Chapas do casco da nave e das portas |
 | `esponja.png` | Superfície da esfera de esponja |
-| `metal-painel.png`, `circuito.png` | Primeira versão das portas e da bancada |
+| `campo-porta.png` | Campo de energia no vão da porta neon |
+| `metal-painel.png`, `metal-painel-emissao.png` | Porta neon e pedestal do qubit |
+| `circuito.png`, `circuito-emissao.png` | Bancada de experimentos do Circuit |
+
+Todas ficam em [`assets-fonte/texturas`](../assets-fonte/texturas) e entram no jogo embutidas nos `.glb`.
 
 ### Gerados em código
 
