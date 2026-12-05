@@ -53,6 +53,19 @@ O jogo usa duas fontes de objetos 3D:
 <a-entity gltf-model="#bancada" position="0 0 -2"></a-entity>
 ```
 
+No projeto, esse caminho é feito por scripts Python, sem passos manuais no Blender:
+
+```mermaid
+flowchart LR
+  S["Script Python<br/>assets-fonte/scripts"] --> B["Blender<br/>modela em metros"]
+  B --> K["Bake no Cycles<br/>nós procedurais viram PNG"]
+  K --> TX["assets-fonte/texturas"]
+  B --> BL["assets-fonte/blender<br/>.blend editável"]
+  B --> GLB["jogo/assets/models<br/>.glb com textura embutida"]
+  GLB --> AS["a-asset-item<br/>em index.html"]
+  AS --> USO["gltf-model, porta-mapa<br/>e vitrine no jogo"]
+```
+
 ## 3. Estrutura de pastas
 
 ```
@@ -84,6 +97,14 @@ jogo/
 Todos os assets podem ser vistos no próprio jogo, na fase **Assets** (quarta porta da ponte da nave): cada um gira sobre um pedestal com o nome e a origem.
 
 ![Fase Assets: os sete assets em pedestais, com o espaço e a Terra ao fundo](imagens/assets/galeria-assets.jpg)
+
+A galeria é montada pelo componente `vitrine` ([`galeria.js`](../jogo/js/galeria.js)), um por asset:
+
+- **Pedestal:** cilindro escuro de 0,9 m de altura, com dois anéis neon na cor do asset, como o pilar do qubit.
+- **Placa:** nome e origem do asset (Blender ou código, com os triângulos), inclinada 30° na frente do pedestal para ser lida de cima.
+- **Medida automática:** os modelos do Blender chegam em escalas diferentes (a ponte da nave tem 10 m de lado; a girafa cabe na mão). A vitrine mede a caixa do modelo e o escala para caber no pedestal, apoiado no topo e centrado.
+- **Giro lento:** cada asset gira entre 10 e 20 graus por segundo, para ser visto de todos os lados sem andar em volta. Os maiores giram mais devagar.
+- **Arco:** os sete pedestais ficam em arco na frente de quem entra, virados para o centro, com o espaço e a Terra ao fundo.
 
 ### Fotos de cada asset
 
@@ -119,6 +140,32 @@ Todos gerados por script Python no Blender, o que permite refazer e ajustar cada
 | Esfera de esponja com ponteiro | `assets/models/esfera-esponja.glb` | 1.506 | Fase Assets, como primeira versão da medição (no jogo, foi substituída pela esfera de metal) | [`itens_quantico.py`](../assets-fonte/scripts/itens_quantico.py) |
 
 O script [`modelos.py`](../assets-fonte/scripts/modelos.py) também modela o pedestal do qubit e a bancada de experimentos do Circuit, que ainda não estão no jogo.
+
+### Peso no jogo
+
+| Arquivo | Tamanho | Triângulos | O que pesa |
+|---|---|---|---|
+| `esfera-esponja.glb` | 989 KB | 1.506 | Textura de 1024 px dos poros, embutida |
+| `nave-menu.glb` | 638 KB | 580 | Textura das chapas do casco |
+| `porta-nave.glb` | 606 KB | 246 | Mesma textura do casco, embutida de novo |
+| `pelucia-girafa.glb` | 130 KB | 4.148 | Geometria; cores sem textura |
+
+Os modelos somam 2,4 MB e o áudio 2,9 MB; o jogo inteiro, com código, tem 5,4 MB. No Quest, o que custa é o número de malhas e o tamanho das texturas, não os triângulos: o modelo com mais triângulos, a girafa, é o mais leve, e a porta é uma malha pequena com uma textura grande.
+
+### Como refazer cada asset
+
+Na raiz do repositório, com o Blender no PATH:
+
+| Asset | Comando | Gera |
+|---|---|---|
+| Texturas | `blender -b -P assets-fonte/scripts/texturas_blender.py` | `assets-fonte/texturas/*.png` |
+| Girafa e esfera de esponja | `blender -b -P assets-fonte/scripts/itens_quantico.py` | `.blend` e `.glb` dos dois itens, com a textura da esponja |
+| Ponte e porta da nave | `blender -b -P assets-fonte/scripts/nave_menu.py` | `nave-menu` e `porta-nave`, `.blend` e `.glb` |
+| Porta neon, pedestal e bancada | `blender -b -P assets-fonte/scripts/modelos.py` | `.blend` e `.glb` de cada um; os `.glb` não são carregados pelo jogo |
+| Porta de sala | `blender -b -P assets-fonte/blender/porta-sala.py` | `porta-sala.blend` |
+| Mapa sonoro | `python assets-fonte/scripts/mapa_sonoro.py` | `docs/imagens/mapa-sonoro.png` |
+
+Os scripts também rodam no Blender aberto, enviados pelo MCP for Blender, e montam cada modelo numa cena nova, sem mexer no que estiver aberto.
 
 ### Versões da porta
 

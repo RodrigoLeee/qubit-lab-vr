@@ -65,3 +65,84 @@ O ponto de escuta não é fixado antes, como na mixagem de um filme: ele é calc
   - [Incompetech](https://incompetech.com/music/): trilhas de Kevin MacLeod, em CC BY (exige crédito).
 - **Narração:** gerada no [ElevenLabs](https://elevenlabs.io/) a partir dos textos fixos do Quântico.
 - **Sons sintetizados:** tons do qubit, das girafas e da medição podem ser gerados no próprio jogo pela Web Audio, sem arquivo.
+
+## 5. Como o som funciona no jogo
+
+Todo o som do jogo sai de um único componente, `som`, preso à cena ([`som.js`](../jogo/js/som.js)). Ele não conhece as salas nem os botões: só escuta os eventos que eles emitem e decide o que tocar.
+
+```mermaid
+flowchart LR
+  G["Primeiro gesto<br/>clique, tecla, toque ou entrar no VR"] --> T["Trilha<br/>Signal e In Orbit em laço"]
+  B["botao-acao<br/>qualquer botão"] --> BI["Bipe"]
+  B -- "foco:fenômeno" --> N["Narração do fenômeno"]
+  M["mapa-mudou"] -- "entrou no Quântico" --> N
+  M -- "saiu do Quântico" --> C["Cala o narrador"]
+  P["porta-abrindo<br/>porta a menos de 2 m ou clicada"] --> PO["Som da porta<br/>posicional, na própria porta"]
+  N -. "trilha baixa para 0,1" .-> T
+  C -. "trilha volta para 0,35" .-> T
+```
+
+### Dois caminhos de áudio
+
+| Caminho | Sons | Como toca | Por quê |
+|---|---|---|---|
+| Elemento `<audio>` do navegador | Trilha, narração e bipe | Estéreo, igual nos dois ouvidos, sem posição | Não diegéticos: não pertencem a um lugar da cena, então ficam presos à cabeça |
+| Web Audio do three.js (`PositionalAudio`) | Porta abrindo | O ouvinte (`AudioListener`) fica na câmera, ou seja, na cabeça de quem joga; cada porta ganha a sua fonte, a 1,4 m do chão, na altura da folha | Diegético: o motor recalcula a cada quadro de que lado o som chega, e no Quest o resultado sai binaural (HRTF) |
+
+### Mixagem
+
+| Som | Volume | Regra |
+|---|---|---|
+| Trilha | 0,35 | Uma faixa por vez; quando uma termina, a outra começa do início |
+| Trilha durante a narração | 0,1 | *Ducking*: a música baixa e não para, e só volta quando a fala atual termina |
+| Narração | 1,0 | Uma fala por vez; escolher outro fenômeno interrompe a fala anterior e começa a nova |
+| Bipe | 0,5 | Volta ao início a cada clique, então cliques rápidos não se acumulam |
+| Porta | 1,2, com distância de referência de 1,5 m | Abaixo de 1,5 m o som está no volume cheio; mais longe, cai com a distância |
+
+### Regras que vieram de problemas reais
+
+- **O navegador só toca som depois de um gesto.** A trilha tenta começar a cada clique, tecla, toque ou entrada no VR, até o navegador aceitar. Na primeira versão a trilha desistia depois da primeira recusa e nunca mais tocava.
+- **A fala interrompida não devolve o volume da trilha.** Ao trocar de fenômeno no meio de uma fala, a fala antiga avisa que parou; o jogo só restaura a trilha se quem parou for a fala atual.
+- **Sair do Quântico cala o narrador**, porque a narração explica o fenômeno que está à frente de quem joga, e fora da sala ela perde o sentido.
+- **O áudio usa a versão da publicação.** Cada arquivo é pedido com a mesma versão do script (`?v=` do commit), para o navegador do Quest não tocar um som antigo guardado em cache.
+
+### Arquivos de áudio
+
+| Arquivo | Linha | Duração | Tamanho | Canais | Origem |
+|---|---|---|---|---|---|
+| `trilha-signal.mp3` | 15 | 60 s | 938 KB | Estéreo, 48 kHz | Faixa *Signal*, convertida de WAV |
+| `trilha-orbit.mp3` | 15 | 60 s | 938 KB | Estéreo, 48 kHz | Faixa *In Orbit*, convertida de WAV |
+| `superposicao.mp3` | 5 | 18 s | 298 KB | Mono, 44,1 kHz | Narração gerada no ElevenLabs |
+| `medicao.mp3` | 5 | 25 s | 407 KB | Mono, 44,1 kHz | Narração gerada no ElevenLabs |
+| `emaranhamento.mp3` | 5 | 15 s | 255 KB | Mono, 44,1 kHz | Narração gerada no ElevenLabs |
+| `porta.mp3` | 2 | 0,7 s | 12 KB | Estéreo, 48 kHz | Laser curto, convertido de WAV |
+| `bipe.mp3` | 4 | 0,7 s | 12 KB | Estéreo, 48 kHz | Laser curto, variação mais aguda, convertido de WAV |
+
+Todos estão em `jogo/assets/audio/`, em MP3 de 128 kb/s, e somam cerca de 2,9 MB. Cada faixa da trilha tinha 11,5 MB em WAV; em MP3 ficou com menos de 1 MB, o que pesa no carregamento pelo Quest.
+
+## 6. Como testar os sons
+
+| # | Ação | Resultado esperado | PC (Chrome) | Quest 3 |
+|---|---|---|---|---|
+| 15 | Abrir o jogo e clicar em qualquer lugar | A trilha começa; ao fim de uma faixa, começa a outra | Verificado | Verificado na gravação de 04/12 |
+| 5 | Entrar no Quântico pela porta 1 | O narrador lê o fenômeno em foco e a trilha baixa | Verificado | Verificado na gravação de 04/12 |
+| 5 | Escolher outro fenômeno na barra lateral no meio de uma fala | A fala antiga para, a nova começa e a trilha continua baixa | Verificado | Pendente |
+| 5 | Voltar ao menu durante uma fala | O narrador para e a trilha volta ao volume normal | Verificado | Pendente |
+| 4 | Clicar em qualquer botão | Bipe curto a cada clique | Verificado | Pendente |
+| 2 | Andar até uma porta, de lado | O som da porta vem do lado em que ela está | Verificado | Pendente |
+
+Os sons da porta e do bipe entraram depois da gravação no Quest. No computador, o som da porta já muda de lado ao girar a câmera, e o teste no headset confirma o efeito binaural.
+
+## 7. Conceitos da aula 3 no jogo
+
+| Conceito da aula | Onde aparece | No jogo |
+|---|---|---|
+| Escuta causal | O laser curto da porta é lido como um mecanismo da nave abrindo; o zumbido (1) fará o mesmo com a sala de máquinas | Porta: sim. Zumbido: não |
+| Escuta reduzida | A altura do tom carrega o resultado da medição (10) e o volume de dois tons carrega as probabilidades do qubit (13) | Não |
+| Camadas: voz, efeito e trilha | Narração (5), porta e bipe (2 e 4), trilha (15) | Sim, as três camadas |
+| Diegético | Porta abrindo (2), no mundo e com posição | Sim |
+| Não diegético | Narração (5), bipe (4) e trilha (15), presos à cabeça | Sim |
+| Metadiegético | Pulsação interna ao afastar as girafas (12) | Não |
+| Espacialidade | A porta soa de onde está, e o corpo se vira para ela | Sim |
+| Formatos: posicional, estéreo e binaural | Porta posicional, que sai binaural no Quest; narração, bipe e trilha em estéreo | Sim |
+| Silêncio | A trilha some por meio segundo antes de medir (9) | Não |
