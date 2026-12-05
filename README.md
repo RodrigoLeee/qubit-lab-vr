@@ -13,13 +13,16 @@
 
 O **Qubit Lab VR** é uma experiência em **realidade virtual** para aprender computação quântica por imersão. Em vez de fórmulas e diagramas numa tela, o usuário entra em salas neon, vê os fenômenos quânticos acontecendo ao seu redor e interage com qubits usando os controles do Meta Quest 3, ou o mouse no navegador do computador.
 
-O jogo começa em um menu neon com **três modos**:
+O jogo começa na ponte de uma nave espacial, com a Terra na janela. Cada sala tem uma porta, que abre quando o jogador chega perto e mostra pelo vão o mapa de destino:
 
-| Modo | Nome | Objetivo | Status |
+| Porta | Sala | Objetivo | Status |
 |---|---|---|---|
-| 1 | **Quântico** | Estações de superposição, medição e emaranhamento | Funcional |
+| 1 | **Quântico** | Superposição, medição e emaranhamento, um fenômeno por vez, com narração | Funcional |
 | 2 | **Qubit** | Girar um qubit na esfera de Bloch e encontrar estados, com o ciclo trigonométrico no equador | Funcional |
 | 3 | **Circuit** | Montar circuitos quânticos com portas (H, X, Z, CNOT…) | Em desenvolvimento |
+| 4 | **Assets** | Galeria com todos os assets do jogo, cada um girando sobre um pedestal | Funcional |
+
+A trilha toca em laço entre duas faixas, o narrador lê cada fenômeno do Quântico e as portas soam de onde estão.
 
 **Por que VR?** Em 2D, faria mais sentido criar diagramas e simuladores voltados a cálculo. Aqui o objetivo é o **aprendizado imersivo**: estar "dentro" da escala atômica permite sentir os conceitos (estados, rotações, correlações) em vez de só calculá-los.
 
@@ -29,7 +32,8 @@ O jogo começa em um menu neon com **três modos**:
 - [Ficha técnica da experiência imersiva](docs/ficha_tecnica.md)
 - [Registro diário (log)](docs/registro_log.md)
 - [Plano de testes](docs/testes.md)
-- [Diretrizes de assets](docs/assets.md)
+- [Assets: diretrizes, inventário e fotos](docs/assets.md)
+- [Mapa sonoro e inventário de assets sonoros](docs/mapa_sonoro.md)
 - [Interação: mirar e confirmar](docs/interacao.md)
 - [Moodboard](docs/moodboard.md)
 - [Mapa de interação](docs/mapa_interacao.md)
@@ -44,14 +48,23 @@ O jogo começa em um menu neon com **três modos**:
   | registro_log.md
   | testes.md
   | assets.md
+  | mapa_sonoro.md
   | interacao.md
   | moodboard.md
   | mapa_interacao.md
   |--> imagens
+    |--> assets
 |--> jogo
   | index.html
   | testes.html
   |--> js
+  |--> assets
+    |--> models
+    |--> audio
+|--> assets-fonte
+  |--> blender
+  |--> scripts
+  |--> texturas
 |--> 01-aframe-minimo
 |--> 02-caddy-local
 |--> 03-caddy-docker
@@ -64,7 +77,8 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
 - **README.md:** arquivo que serve como guia e explicação geral sobre o projeto (o mesmo que você está lendo agora).
 - **docs:** todos os documentos do projeto (documentação, ficha técnica e registro diário). A pasta `imagens` guarda as capturas de cada versão.
-- **jogo:** código-fonte da experiência em A-Frame (`index.html` monta a cena; `js/` tem os componentes de ambiente, qubit e menu).
+- **jogo:** código-fonte da experiência em A-Frame (`index.html` monta a cena; `js/` tem os componentes de cada sala, das portas, da galeria e do som; `assets/` tem os modelos `.glb` e os sons `.mp3` que o jogo carrega).
+- **assets-fonte:** arquivos de trabalho que o jogo não carrega: os `.blend` de cada modelo, incluindo as versões antigas da porta, os scripts Python que geram modelos, texturas e o mapa sonoro, e as texturas assadas.
 - **01 a 04:** exemplos do template de origem, do A-Frame mínimo até o A-Frame servido pelo Caddy em Docker com HTTPS.
 
 ## Jogar
@@ -73,7 +87,7 @@ O jogo é publicado no GitHub Pages a cada merge na `main`:
 
 **https://rodrigoleee.github.io/qubit-lab-vr/**
 
-No Meta Quest 3, abra o endereço no navegador, toque em **VR** e use os controles: aponte o laser e aperte o gatilho. Para sair, use o botão **SAIR DO VR** no chão de cada sala.
+No Meta Quest 3, abra o endereço no navegador, toque em **VR** e use os controles: aponte o laser e aperte o gatilho, e ande com o analógico. No computador, use o mouse e as teclas WASD. Para sair, use o botão **SAIR DO VR** no chão de cada sala.
 
 ## Dispositivo testado
 
@@ -102,6 +116,10 @@ A prova de conceito, entregue em 27/11/2026, verifica se a **experiência em Web
 | 26/11/2026 | Controle como interação principal; pinça com as mãos removida | Nos testes, a pinça misturava clicar e teleportar e o olhar com tempo era lento ([`testes.md`](docs/testes.md)) |
 | 26/11/2026 | Olhar com tempo e aceno de cabeça mantidos na página de testes | Alternativa sem mãos, como pede o desafio de interação da disciplina ([`interacao.md`](docs/interacao.md)) |
 | 26/11/2026 | Publicação no GitHub Pages a cada merge na `main` | HTTPS válido e acesso pelo Quest em qualquer rede, sem configurar servidor ou certificado |
+| 30/11/2026 | Cada asset 3D gerado por um script Python no Blender | Refazer ou ajustar um modelo é rodar o script de novo, e o processo fica registrado no repositório ([`assets.md`](docs/assets.md)) |
+| 02/12/2026 | Menu como ponte de nave, com uma porta por sala | O menu passa a ser um lugar; a porta aberta mostra a sala de destino antes de entrar |
+| 03/12/2026 | Som posicional para o que está no mundo, estéreo para guia e interface | O regime do som decide o formato: a porta soa de onde está; narração, trilha e bipe ficam presos à cabeça ([`mapa_sonoro.md`](docs/mapa_sonoro.md)) |
+| 04/12/2026 | Fase Assets com todos os assets do jogo | Os assets podem ser vistos e avaliados dentro do próprio VR, na escala em que aparecem |
 
 ## Configuração para desenvolvimento
 
@@ -131,9 +149,20 @@ Acesse https://localhost:8443. Para abrir no headset pela rede local, siga a se�
 
 - [A-Frame 1.8](https://aframe.io) (WebXR sobre three.js)
 - JavaScript, organizado em componentes A-Frame
+- Web Audio (three.js `PositionalAudio`) para o som posicional
+- [Blender](https://www.blender.org), controlado por scripts Python e pelo MCP for Blender, para os modelos 3D
+- [ElevenLabs](https://elevenlabs.io) para a narração
 - [Caddy](https://caddyserver.com) e Docker para servir com HTTPS
 
 ## Histórico de lançamentos
+
+* 0.5.0 - 04/12/2026
+    * UX refeito: o menu virou a ponte de uma nave, com uma porta por sala que abre ao chegar perto e mostra o destino pelo vão
+    * Quântico com um fenômeno por vez, em jogos com a girafa de borracha e a esfera de metal
+    * Assets 3D gerados por script no Blender: ponte e porta da nave, girafa de borracha e esfera de esponja
+    * Fase Assets, com todos os assets do jogo em pedestais
+    * Som: trilha em duas faixas, narração dos fenômenos, porta posicional e bipe de interface
+    * Mapa sonoro e inventário de assets sonoros
 
 * 0.4.0 - 26/11/2026
     * Modo Quântico com as estações de superposição, medição e emaranhamento
