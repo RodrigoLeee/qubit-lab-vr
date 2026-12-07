@@ -215,14 +215,14 @@ Todos estão em `jogo/assets/audio/`, em MP3 de 128 kb/s, e somam cerca de 2,9 M
 
 | # | Ação | Resultado esperado | PC (Chrome) | Quest 3 |
 |---|---|---|---|---|
-| 15 | Abrir o jogo e clicar em qualquer lugar | A trilha começa; ao fim de uma faixa, começa a outra | Verificado | Verificado na gravação de 04/12 |
-| 5 | Entrar no Quântico pela porta 1 | O narrador lê o fenômeno em foco e a trilha baixa | Verificado | Verificado na gravação de 04/12 |
-| 5 | Escolher outro fenômeno na barra lateral no meio de uma fala | A fala antiga para, a nova começa e a trilha continua baixa | Verificado | Pendente |
-| 5 | Voltar ao menu durante uma fala | O narrador para e a trilha volta ao volume normal | Verificado | Pendente |
-| 4 | Clicar em qualquer botão | Bipe curto a cada clique | Verificado | Pendente |
-| 2 | Andar até uma porta, de lado | O som da porta vem do lado em que ela está | Verificado | Pendente |
+| 15 | Abrir o jogo e clicar em qualquer lugar | A trilha começa; ao fim de uma faixa, começa a outra | Verificado | Verificado |
+| 5 | Entrar no Quântico pela porta 1 | O narrador lê o fenômeno em foco e a trilha baixa | Verificado | Verificado |
+| 5 | Escolher outro fenômeno na barra lateral no meio de uma fala | A fala antiga para, a nova começa e a trilha continua baixa | Verificado | Verificado |
+| 5 | Voltar ao menu durante uma fala | O narrador para e a trilha volta ao volume normal | Verificado | Verificado |
+| 4 | Clicar em qualquer botão | Bipe curto a cada clique | Verificado | Verificado |
+| 2 | Andar até uma porta, de lado | O som da porta vem do lado em que ela está | Verificado | Verificado |
 
-Os sons da porta e do bipe entraram depois da gravação no Quest. No computador, o som da porta já muda de lado ao girar a câmera, e o teste no headset confirma o efeito binaural. O teste da porta deve ser feito de lado, e não de frente, porque é de lado que a diferença entre os ouvidos fica evidente.
+Todos os testes foram feitos no computador e no Meta Quest 3. No headset, o som da porta muda de lado ao girar a cabeça, o que confirma o efeito binaural das fontes posicionais. O teste da porta deve ser feito de lado, e não de frente, porque é de lado que a diferença entre os ouvidos fica evidente.
 
 ## 9. Conceitos da aula 3 no jogo
 
