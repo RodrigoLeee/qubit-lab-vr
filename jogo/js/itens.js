@@ -35,7 +35,9 @@ AFRAME.registerComponent('pegavel', {
       obj.position.set(0, -0.3, -this.data.distancia);
     } else {
       cursor.object3D.attach(obj);
-      obj.position.set(0, -0.06, -0.14);
+      // controle: o item fica um pouco à frente; mão: fica na pinça
+      if (cursor.dataset && cursor.dataset.mao) obj.position.set(0, 0, 0);
+      else obj.position.set(0, -0.06, -0.14);
     }
     this.eventoSoltar = eventoSoltar || 'mouseup';
     cursor.addEventListener(this.eventoSoltar, this.aoSoltar);
