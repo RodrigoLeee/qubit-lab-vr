@@ -419,6 +419,7 @@
         color: cor, emissive: cor, emissiveIntensity: 0.55, transparent: true, opacity: 0.4,
         depthWrite: false, roughness: 0.4
       });
+      o.material.userData.doItem = true; // material próprio: o destaque não precisa copiar
       materiais.push(o.material);
     });
     return materiais;
@@ -687,6 +688,7 @@
     const modelo = document.createElement('a-entity');
     const grupo = new THREE.Group();
     const metal = new THREE.MeshStandardMaterial({ color: '#b8c0c8', metalness: 1, roughness: 0.22 });
+    metal.userData.doItem = true;
     grupo.add(new THREE.Mesh(new THREE.SphereGeometry(raio, 48, 32), metal));
     // anel fino no equador, para ver a esfera girar
     const anel = new THREE.Mesh(new THREE.TorusGeometry(raio * 1.002, raio * 0.025, 8, 64),
