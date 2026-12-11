@@ -164,6 +164,7 @@ Acesse https://localhost:8443. Para abrir no headset pela rede local, siga a se�
     * Pinça com as mãos para pegar, medir, girar o qubit e apertar botões, sem locomoção
     * Peças da sala Circuit geradas por script no Blender e montador de circuitos com portas e cabos
     * Cabos entre quaisquer fios e botão Rodar, com simulação de três qubits e fluxo de luz pelo circuito
+    * Entrada sem as mãos no museu: mirar com o olhar e confirmar com um aceno de cabeça, com a força do aceno na velocidade do fluxo
     * Documentação do vertical slice com as atividades da aula 4
 
 * 0.5.0 - 04/12/2026

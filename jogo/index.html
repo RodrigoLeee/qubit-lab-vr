@@ -16,6 +16,8 @@
     <script src="js/destaque.js"></script>
     <script src="js/maos.js"></script>
     <script src="js/circuito.js"></script>
+    <script src="js/aceno.js"></script>
+    <script src="js/olhar-aceno.js"></script>
   </head>
   <body>
     <a-scene renderer="antialias: true" som destaque-interagivel
@@ -230,7 +232,7 @@
           <a-entity position="0 2.45 0"
                     botao-neon="texto: Emaranhamento; largura: 1.9; altura: 0.36; tamanhoTexto: 0.5; cor: #ff2bd6"></a-entity>
           <a-entity girafas-emaranhadas="painel: #painel-vs-ema; prefixo: vs-ema-"></a-entity>
-          <a-entity class="botao" position="-0.5 0.75 0.5"
+          <a-entity class="botao" position="-0.5 0.75 0.5" aceno-alvo
                     botao-neon="texto: Medir; largura: 0.9; altura: 0.34; cor: #ff2bd6; acao: vs-ema-medir"></a-entity>
           <a-entity class="botao" position="0.5 0.75 0.5"
                     botao-neon="texto: Reiniciar; largura: 0.9; altura: 0.34; cor: #ff2bd6; acao: vs-ema-reiniciar"></a-entity>
@@ -264,7 +266,7 @@
             <a-entity botao-neon="texto: PEÇAS; subtexto: Puxe para o painel; largura: 0.42; altura: 0.17; tamanhoTexto: 0.42; cor: #ffe600"
                       position="0 1.81 0"></a-entity>
             <a-entity id="paleta-vs-circ" position="0 1.25 0"></a-entity>
-            <a-entity class="botao" position="-0.12 0.77 0"
+            <a-entity class="botao" position="-0.12 0.77 0" aceno-alvo
                       botao-neon="texto: Rodar; largura: 0.22; altura: 0.12; tamanhoTexto: 0.5; cor: #ffe600; acao: vs-circ-rodar"></a-entity>
             <a-entity class="botao" position="0.12 0.77 0"
                       botao-neon="texto: Limpar; largura: 0.22; altura: 0.12; tamanhoTexto: 0.5; cor: #ffe600; acao: vs-circ-limpar"></a-entity>
@@ -289,7 +291,7 @@
           <a-entity botao-neon="texto: PEÇAS; subtexto: Puxe para o painel; largura: 0.42; altura: 0.17; tamanhoTexto: 0.42; cor: #ffe600"
                     position="0 0.56 0"></a-entity>
           <a-entity id="paleta-circuito" position="0 0 0"></a-entity>
-          <a-entity class="botao" position="-0.12 -0.48 0"
+          <a-entity class="botao" position="-0.12 -0.48 0" aceno-alvo
                     botao-neon="texto: Rodar; largura: 0.22; altura: 0.12; tamanhoTexto: 0.5; cor: #ffe600; acao: circuito-rodar"></a-entity>
           <a-entity class="botao" position="0.12 -0.48 0"
                     botao-neon="texto: Limpar; largura: 0.22; altura: 0.12; tamanhoTexto: 0.5; cor: #ffe600; acao: circuito-limpar"></a-entity>
@@ -308,6 +310,7 @@
            No PC: mouse e WASD. -->
       <a-entity id="jogador" position="0 0 2.5" limites-plataforma mover-jogador maos-quanticas>
         <a-entity camera position="0 1.6 0"
+                  aceno-cabeca="limiar: 10; janela: 700" olhar-aceno
                   look-controls="pointerLockEnabled: false"
                   wasd-controls="acceleration: 25"></a-entity>
         <a-entity laser-controls="hand: right" raycaster="objects: .interagivel, .botao; lineColor: #00ffff" agarrar-grip></a-entity>

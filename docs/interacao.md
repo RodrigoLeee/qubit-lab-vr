@@ -29,6 +29,7 @@ Toda interação tem duas partes: **mirar** diz "o quê" e **confirmar** diz "ag
 - Toda confirmação com o controle gera uma vibração curta (retorno tátil).
 - Cada sala ganhou o botão **SAIR DO VR** no chão, ao lado do **MENU**.
 - O olhar com tempo e o aceno de cabeça seguem na página de testes como alternativa sem mãos.
+- No jogo, o olhar com aceno funciona no museu do vertical slice: confirma o botão Rodar do circuito e o Medir das girafas, e a força do aceno define a velocidade do fluxo ([`olhar-aceno.js`](../jogo/js/olhar-aceno.js)).
 
 ## 2. Alternativa sem mãos: aceno de cabeça
 

@@ -12,6 +12,8 @@ A fatia é a quinta porta da ponte da nave, **5. Vertical Slice**, que leva a um
 
 As três exposições são cópias das que já existem nas salas Quântico, Qubit e Circuit, com nomes e ações próprios. Mexer no museu não altera as salas originais. A fatia também traz duas camadas de interação que valem para o jogo todo: o **destaque ao apontar** ([`destaque.js`](../jogo/js/destaque.js)), que acende em ciano o que dá para pegar ou medir e dá um toque curto no controle, e a **pinça com as mãos** ([`maos.js`](../jogo/js/maos.js)), que permite pegar, medir, girar o qubit e apertar botões ao alcance sem controle e sem nenhum tipo de locomoção.
 
+A fatia traz também a **entrada sem as mãos** do grupo, a mecânica da aula 6: mira com o olhar, carrega com a amplitude do aceno, dispara no aceno ([`olhar-aceno.js`](../jogo/js/olhar-aceno.js) e [`aceno.js`](../jogo/js/aceno.js)). O centro da vista mira o botão Rodar do circuito, o Rodar da bancada ou o Medir das girafas; o alvo acende e um anel com a dica "Acene com a cabeça" aparece no centro da vista. Um aceno (a cabeça desce pelo menos 10° e volta em até 0,7 s) confirma o alvo, e no Rodar a força do aceno define a velocidade do fluxo: um aceno de 15° dá o tempo normal, e acenos maiores fazem o fluxo correr mais rápido.
+
 ## 2. Conceitos da aula
 
 ### Affordance, affordance percebida e signifier
@@ -111,6 +113,7 @@ Uma linha por ponto de interação. As colunas de signifier e feedback descrevem
 | Botão Rodar | Botão verde com o símbolo de play no canto do painel e botão Rodar na bancada | Visual contínuo e diegético: o fluxo de luz corre pelos fios em cerca de 3 s, as peças piscam e um pulso cruza cada cabo. Visual atrasado: a chance de 0 e de 1 aparece sobre cada detector. Sonoro: bipe ao apertar e ao mostrar o resultado | | | | | |
 | Botão Limpar | Moldura amarela sob a bancada | Sonoro imediato: bipe. Visual imediato: o painel fica vazio | | | | | |
 | Pinça com as mãos | Bolinha ciano na pinça, que fica branca perto de algo interativo e dourada ao segurar | Visual imediato: o objeto acende ao chegar perto e responde à pinça como ao gatilho. Sem háptico | | | | | |
+| Olhar e acenar (sem as mãos) | Anel ciano e a dica "Acene com a cabeça" no centro da vista quando o olhar está num alvo; o alvo acende como se o laser apontasse | Visual imediato: a ação do alvo acontece (o fluxo corre ou as girafas são medidas). Sonoro: bipe. Visual contínuo: no Rodar, o fluxo corre mais rápido com acenos mais fortes | | | | | |
 | Botão MENU no chão | Moldura verde no chão, perto da entrada | Sonoro imediato: bipe. Visual imediato: corte para a ponte da nave | | | | | |
 
 ## 5. A régua dos seis critérios aplicada à fatia
