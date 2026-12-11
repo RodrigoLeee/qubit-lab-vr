@@ -15,6 +15,7 @@
     <script src="js/som.js"></script>
     <script src="js/destaque.js"></script>
     <script src="js/maos.js"></script>
+    <script src="js/circuito.js"></script>
   </head>
   <body>
     <a-scene renderer="antialias: true" som destaque-interagivel
@@ -31,6 +32,7 @@
         <a-asset-item id="modelo-nave" src="assets/models/nave-menu.glb"></a-asset-item>
         <a-asset-item id="modelo-porta" src="assets/models/porta-nave.glb"></a-asset-item>
         <a-asset-item id="modelo-esponja" src="assets/models/esfera-esponja.glb"></a-asset-item>
+        <a-asset-item id="modelo-circuit" src="assets/models/circuit-pecas.glb"></a-asset-item>
       </a-assets>
 
       <!-- Espaço visto da nave do menu: estrelas em volta e a Terra ao longe, pela janela -->
@@ -217,7 +219,7 @@
         <a-entity plataforma-neon="tamanho: 12; cor: #39ff88"></a-entity>
         <a-entity light="type: hemisphere; color: #e8fff0; groundColor: #1a2a40; intensity: 1.2"></a-entity>
 
-        <a-entity botao-neon="texto: VERTICAL SLICE; subtexto: Museu do Qubit Lab: uma exposição em cada canto; largura: 2.6; altura: 0.6; tamanhoTexto: 0.42; cor: #39ff88"
+        <a-entity botao-neon="texto: VERTICAL SLICE; subtexto: Museu do Qubit Lab: três exposições, cada uma no seu lugar; largura: 2.6; altura: 0.6; tamanhoTexto: 0.42; cor: #39ff88"
                   position="0 3.0 -3.2"></a-entity>
 
         <!-- Exposição 1: emaranhamento -->
@@ -250,6 +252,23 @@
           <a-entity painel-qubit="qubit: #qubit-vs; largura: 0.8; altura: 0.58" position="1.3 1.4 0.5" rotation="0 -40 0"></a-entity>
         </a-entity>
 
+        <!-- Exposição 3: montar um circuito (cópia do montador da sala Circuit) -->
+        <a-entity position="0 0 -2.5">
+          <a-cylinder position="0 0.02 0.45" radius="1.2" height="0.04" material="color: #050b1c; roughness: 0.8"></a-cylinder>
+          <a-torus position="0 0.045 0.45" rotation="90 0 0" radius="1.2" radius-tubular="0.012"
+                   material="color: #ffe600; emissive: #ffe600; emissiveIntensity: 1.2"></a-torus>
+          <a-entity position="0 2.25 0"
+                    botao-neon="texto: Circuito; largura: 1.9; altura: 0.36; tamanhoTexto: 0.5; cor: #ffe600"></a-entity>
+          <a-entity montador-circuito="paleta: #paleta-vs-circ; prefixo: vs-circ-"></a-entity>
+          <a-entity position="1.75 0 0.45" rotation="0 -35 0">
+            <a-entity botao-neon="texto: PEÇAS; subtexto: Puxe para o painel; largura: 0.42; altura: 0.17; tamanhoTexto: 0.42; cor: #ffe600"
+                      position="0 1.81 0"></a-entity>
+            <a-entity id="paleta-vs-circ" position="0 1.25 0"></a-entity>
+            <a-entity class="botao" position="0 0.77 0"
+                      botao-neon="texto: Limpar; largura: 0.3; altura: 0.12; tamanhoTexto: 0.5; cor: #ffe600; acao: vs-circ-limpar"></a-entity>
+          </a-entity>
+        </a-entity>
+
         <a-entity class="botao" position="0 0.03 2.2" rotation="-90 0 0"
                   botao-neon="texto: MENU; largura: 1.2; altura: 0.5; tamanhoTexto: 0.5; cor: #39ff88; acao: mapa:menu"></a-entity>
       </a-entity>
@@ -257,12 +276,25 @@
       <!-- ===== Mapa: Circuit (plataforma grande) ===== -->
       <a-entity mapa="nome: circuit; tamanho: 40; inicioZ: 3; cor: #ffe600; ceu: sol; nevoa: 0.02; corNevoa: #ff8a3a">
         <a-entity plataforma-neon="tamanho: 40; cor: #ffe600"></a-entity>
-        <a-entity botao-neon="texto: CIRCUIT; subtexto: Montar circuitos quânticos — em construção; largura: 3.4; altura: 1.1; tamanhoTexto: 0.4; cor: #ffe600"
-                  position="0 2.4 -3"></a-entity>
-        <a-entity class="botao" position="-1.2 0.03 0.8" rotation="-90 0 0"
+        <a-entity botao-neon="texto: CIRCUIT; subtexto: Puxe as peças da barra e monte o circuito no painel; largura: 3.4; altura: 1.1; tamanhoTexto: 0.4; cor: #ffe600"
+                  position="0 3.0 -1"></a-entity>
+
+        <!-- Montador: painel com três fios, encaixes e detectores (peças de circuit-pecas.glb) -->
+        <a-entity montador-circuito="paleta: #paleta-circuito" position="0 0 1.4"></a-entity>
+
+        <!-- Barra da direita (acompanha o jogador): as peças e o cabo para puxar até o painel -->
+        <a-entity seguir-camera="x: 1.0; y: 1.25; z: -0.75" rotation="0 -40 0">
+          <a-entity botao-neon="texto: PEÇAS; subtexto: Puxe para o painel; largura: 0.42; altura: 0.17; tamanhoTexto: 0.42; cor: #ffe600"
+                    position="0 0.56 0"></a-entity>
+          <a-entity id="paleta-circuito" position="0 0 0"></a-entity>
+          <a-entity class="botao" position="0 -0.48 0"
+                    botao-neon="texto: Limpar; largura: 0.3; altura: 0.12; tamanhoTexto: 0.5; cor: #ffe600; acao: circuito-limpar"></a-entity>
+        </a-entity>
+
+        <a-entity class="botao" position="-1.2 0.03 2.4" rotation="-90 0 0"
                   botao-neon="texto: MENU; largura: 1.2; altura: 0.5; tamanhoTexto: 0.5; cor: #ffe600; acao: mapa:menu"></a-entity>
 
-        <a-entity class="botao" position="1.2 0.03 0.8" rotation="-90 0 0"
+        <a-entity class="botao" position="1.2 0.03 2.4" rotation="-90 0 0"
                   botao-neon="texto: SAIR DO VR; largura: 1.2; altura: 0.5; tamanhoTexto: 0.42; cor: #ffe600; acao: sair-vr"></a-entity>      </a-entity>
 
       <!-- ===== Jogador ===== -->
