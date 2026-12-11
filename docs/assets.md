@@ -318,7 +318,7 @@ Os scripts também rodam no Blender aberto, enviados pelo MCP for Blender, e mon
 
 | Arquivo | Uso |
 |---|---|
-| `assets/audio/trilha-signal.mp3`, `assets/audio/trilha-orbit.mp3` | Trilha: as duas faixas tocam em laço, alternando |
+| `assets/audio/trilha-signal.mp3`, `assets/audio/trilha-orbit.mp3`, `assets/audio/trilha-orbit-pattern.mp3` | Trilha: uma faixa em laço por sala (Quântico, Qubit, Circuit e Vertical Slice); a ponte fica sem música |
 | `assets/audio/superposicao.mp3`, `medicao.mp3`, `emaranhamento.mp3` | Narração dos textos fixos do Quântico (ElevenLabs) |
 | `assets/audio/porta.mp3` | Porta da nave abrindo, posicional (sai da própria porta) |
 | `assets/audio/bipe.mp3` | Bipe de interface ao clicar em um botão |

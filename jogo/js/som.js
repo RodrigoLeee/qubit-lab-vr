@@ -1,32 +1,41 @@
-// Som do jogo: trilha em laço, alternando entre as duas faixas, e narração de cada
+// Som do jogo: uma música em laço para cada sala principal e narração de cada
 // fenômeno do Quântico (textos fixos gravados no ElevenLabs).
 //
+// A ponte (menu) fica sem música. Ao chegar perto de uma porta, quando a folha começa
+// a abrir, a música da sala de destino entra; se a pessoa se afasta e a porta fecha,
+// ela sai. As trocas são em crossfade.
+//
 // O navegador só toca áudio depois de um gesto da pessoa (clique, tecla ou entrar no VR),
-// então a trilha começa no primeiro gesto. Durante a narração a trilha baixa (ducking).
+// então a música começa no primeiro gesto. Durante a narração ela baixa (ducking).
 (function () {
   // Mesma versão do script (?v=commit, posta na publicação) para o navegador não usar áudio antigo.
   const versao = document.currentScript ? new URL(document.currentScript.src).search : '';
   const arquivo = (nome) => `assets/audio/${nome}.mp3${versao}`;
 
-  const FAIXAS = ['trilha-signal', 'trilha-orbit'];
+  // Sala -> faixa. O Vertical Slice repete a do Circuit.
+  const MUSICAS = {
+    quantico: 'trilha-signal',
+    qubit: 'trilha-orbit',
+    circuit: 'trilha-orbit-pattern',
+    slice: 'trilha-orbit-pattern'
+  };
+  const FADE = 1.2; // segundos do crossfade
   const VOLUME_TRILHA = 0.35;
   const VOLUME_TRILHA_NARRACAO = 0.1;
   const NARRACOES = ['superposicao', 'medicao', 'emaranhamento'];
 
   AFRAME.registerComponent('som', {
     init: function () {
-      this.faixas = FAIXAS.map((nome) => {
+      this.faixas = {};
+      new Set(Object.values(MUSICAS)).forEach((nome) => {
         const a = new Audio(arquivo(nome));
         a.preload = 'auto';
-        a.volume = VOLUME_TRILHA;
-        return a;
+        a.loop = true;
+        a.volume = 0;
+        this.faixas[nome] = a;
       });
-      this.faixaAtual = 0;
-      // Ao terminar uma faixa, começa a outra.
-      this.faixas.forEach((a, i) => a.addEventListener('ended', () => {
-        this.faixaAtual = (i + 1) % this.faixas.length;
-        this.tocarTrilha();
-      }));
+      this.faixaAtual = null;   // nome da faixa que deve estar tocando (null = silêncio)
+      this.volumeAlvo = VOLUME_TRILHA;
 
       this.narracoes = {};
       NARRACOES.forEach((nome) => {
@@ -41,8 +50,8 @@
       const liberar = () => {
         const ctx = THREE.AudioContext.getContext();
         if (ctx.state === 'suspended') ctx.resume();
-        if (this.faixas.some((a) => !a.paused)) return;
-        this.tocarTrilha();
+        const a = this.faixaAtual && this.faixas[this.faixaAtual];
+        if (a && a.paused) a.play().catch(() => {});
       };
       ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, liberar));
       this.el.addEventListener('enter-vr', liberar);
@@ -55,7 +64,19 @@
       // Porta abrindo (diegético, posicional): o som sai da própria porta, e o motor
       // calcula de que lado ele chega a cada giro da cabeça (HRTF no Quest).
       this.portas = new Map();
-      this.el.addEventListener('porta-abrindo', (e) => this.tocarPorta(e.target));
+      this.el.addEventListener('porta-abrindo', (e) => {
+        this.tocarPorta(e.target);
+        this.tocarTrilha(MUSICAS[e.target.getAttribute('porta-mapa').destino] || null);
+      });
+      // A porta fechou sem a pessoa entrar: a ponte volta ao silêncio.
+      // Se outra porta perto ainda estiver aberta, fica a música dela.
+      this.el.addEventListener('porta-fechando', () => {
+        const mapas = this.el.components.mapas;
+        if (mapas && MUSICAS[mapas.atual]) return;
+        const aberta = Array.from(this.el.querySelectorAll('[porta-mapa]'))
+          .find((p) => p.components['porta-mapa'] && p.components['porta-mapa'].abrindo);
+        this.tocarTrilha(aberta ? MUSICAS[aberta.getAttribute('porta-mapa').destino] || null : null);
+      });
 
       // Escolher um fenômeno na barra do Quântico: narra o texto dele.
       this.el.addEventListener('botao-acao', (e) => {
@@ -66,6 +87,7 @@
 
       // Entrar no Quântico narra o fenômeno em foco; sair dele cala o narrador.
       this.el.addEventListener('mapa-mudou', (e) => {
+        this.tocarTrilha(MUSICAS[e.detail.nome] || null);
         if (e.detail.nome === 'quantico') {
           const foco = document.querySelector('[foco-fenomenos]');
           const atual = foco && foco.components['foco-fenomenos'] && foco.components['foco-fenomenos'].atual;
@@ -76,10 +98,27 @@
       });
     },
 
-    tocarTrilha: function () {
-      const a = this.faixas[this.faixaAtual];
-      a.currentTime = 0;
+    // Troca a música (null = silêncio). A nova começa do início; o volume vai no tick.
+    tocarTrilha: function (nome) {
+      if (nome === this.faixaAtual) return;
+      this.faixaAtual = nome;
+      const a = nome && this.faixas[nome];
+      if (!a) return;
+      if (a.paused) a.currentTime = 0;
       a.play().catch(() => {});
+    },
+
+    // Crossfade: a faixa atual sobe até o volume alvo, as outras descem e param.
+    tick: function (t, dt) {
+      const passo = Math.min(dt || 16, 100) / 1000 * VOLUME_TRILHA / FADE;
+      for (const nome in this.faixas) {
+        const a = this.faixas[nome];
+        if (a.paused) continue;
+        const alvo = nome === this.faixaAtual ? this.volumeAlvo : 0;
+        const v = a.volume < alvo ? Math.min(alvo, a.volume + passo) : Math.max(alvo, a.volume - passo);
+        a.volume = v;
+        if (v === 0 && alvo === 0) a.pause();
+      }
     },
 
     tocarBipe: function () {
@@ -115,7 +154,7 @@
     },
 
     volumeTrilha: function (v) {
-      this.faixas.forEach((a) => { a.volume = v; });
+      this.volumeAlvo = v;
     },
 
     narrar: function (nome) {
