@@ -27,6 +27,8 @@
   const FRENTE = 0.02;                          // frente do painel
   const ALCANCE = 0.16;                         // distância para prender no encaixe
   const X_ENTRADA = -0.98, X_SAIDA = 0.98;      // começo e fim de cada fio
+  const BASE_PAINEL = 0.3;                      // altura da borda de baixo do painel (topo em 1,9 m)
+  const Y_RODAR = 0.58;                         // botão Rodar, na faixa livre abaixo dos fios
   const DURACAO = 2800;                         // ms do fluxo do começo ao fim do fio
   const LUZ = 0x9ffcff;                         // cor do fluxo: ciano claro, contrasta com o fio amarelo
 
@@ -117,7 +119,9 @@
     montarPainel: function () {
       const raiz = this.el.object3D;
       const painel = this.copia('painel-circuito');
-      painel.position.set(0, 0.7, 0);
+      // o painel desce bem abaixo do último fio: embaixo fica o botão Rodar, longe dos resultados
+      painel.position.set(0, BASE_PAINEL, 0);
+      painel.scale.y = (1.9 - BASE_PAINEL) / 1.2;
       raiz.add(painel);
       FIOS.forEach((y, q) => {
         const fio = this.copia('fio-qubit');
@@ -157,7 +161,7 @@
       this.el.object3D.add(this.mira);
     },
 
-    // O botão de executar modelado no Blender, no canto de baixo do painel, depois dos detectores.
+    // O botão de executar modelado no Blender, na faixa de baixo do painel, sob os detectores.
     montarBotaoRodar: function () {
       const el = document.createElement('a-entity');
       if (QL.visivel(this.el.object3D)) el.classList.add('botao');
@@ -167,7 +171,7 @@
       malha.rotation.x = Math.PI / 2;
       malha.scale.setScalar(0.7);
       el.setObject3D('mesh', malha);
-      el.object3D.position.set(X_SAIDA, 0.82, FRENTE + 0.02);
+      el.object3D.position.set(X_SAIDA, Y_RODAR, FRENTE + 0.02);
       const r = QL.fenomenos.rotulo('RODAR', AMARELO, 0.07);
       r.position.set(-0.3, 0, 0.04);
       el.object3D.add(r);
@@ -361,8 +365,27 @@
       return { q: p.ponto.q, col: p.ponto.col };
     },
 
+    // Ponto onde a ponta do cabo fica: no centro da peça, ou rente ao hexágono vazio
+    // (sem flutuar à frente dele, o que de lado parecia cair fora do encaixe).
     posPonto: function (p, alvo) {
-      return alvo.copy(p.peca ? p.peca.object3D.position : p.ponto.pos);
+      if (p.peca) return alvo.copy(p.peca.object3D.position);
+      alvo.copy(p.ponto.pos);
+      alvo.z = FRENTE + 0.04;
+      return alvo;
+    },
+
+    // Anel rosa no hexágono de cada ponta ligada: mostra em qual encaixe o cabo entrou.
+    marca: function () {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.008, 6, 6),
+        new THREE.MeshBasicMaterial({ color: ROSA, fog: false }));
+      m.rotation.z = Math.PI / 6;   // vértices alinhados com os do hexágono
+      this.el.object3D.add(m);
+      return m;
+    },
+
+    posMarca: function (p, m) {
+      this.posPonto(p, m.position);
+      m.position.z = FRENTE + 0.03;
     },
 
     mesmoPonto: function (a, b) {
@@ -382,13 +405,14 @@
       solta.ehPonta = true;
       this.posPonto(a, solta.object3D.position).add(new THREE.Vector3(0.12, -0.08, 0.06));
       this.el.appendChild(solta);
-      const cabo = { a, b: null, solta, linha: this.copia('cnot-ligacao') };
+      const cabo = { a, b: null, solta, linha: this.copia('cnot-ligacao'), marcas: [this.marca()] };
       this.el.object3D.add(cabo.linha);
       this.cabos.push(cabo);
       solta.addEventListener('item-solto', () => {
         const b = this.pontoMaisPerto(solta);
         if (!b || this.mesmoPonto(a, b)) return; // fica pendurada até ser ligada
         cabo.b = b;
+        cabo.marcas.push(this.marca());
         solta.parentNode.removeChild(solta);
         cabo.solta = null;
         QL.vibrar(solta.cursor, 0.6, 60);
@@ -405,6 +429,7 @@
 
     apagarCabo: function (c) {
       this.el.object3D.remove(c.linha);
+      c.marcas.forEach((m) => this.el.object3D.remove(m));
       if (c.solta && c.solta.parentNode) c.solta.parentNode.removeChild(c.solta);
     },
 
@@ -569,7 +594,7 @@
       this.mira.visible = !!pontoCabo;
       if (pontoCabo) {
         this.posPonto(pontoCabo, this.mira.position);
-        this.mira.position.z += 0.02;
+        this.mira.position.z = Math.max(this.mira.position.z, FRENTE + 0.06);
       }
       this.encaixes.forEach((e) => e.obj.scale.setScalar(e === alvo ? 1.35 : 1));
 
@@ -584,6 +609,8 @@
         c.linha.position.z += 0.03;
         c.linha.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
         c.linha.scale.set(1, comp, 1);
+        this.posMarca(c.a, c.marcas[0]);
+        if (c.b) this.posMarca(c.b, c.marcas[1]);
       });
     }
   });
