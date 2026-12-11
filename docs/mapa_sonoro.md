@@ -12,7 +12,7 @@ A audição não tem esse limite. Os ouvidos escutam em volta toda, o tempo todo
 
 Há um segundo motivo, mais ligado ao conteúdo. Muitas grandezas da física quântica são probabilidades e resultados discretos, e o som é muito bom em carregar esse tipo de informação. Dois tons tocando juntos, cada um com volume igual à sua probabilidade, fazem ouvir uma superposição como mistura; um tom agudo ou grave faz ouvir o resultado de uma medição antes de ler qualquer número. O som deixa de ser enfeite e passa a ser uma segunda representação do estado, ao lado da imagem.
 
-Por último, o som organiza o espaço. A experiência é dividida em salas (a ponte da nave e uma sala para cada modo), e salas separadas tendem a parecer fases soltas de um jogo. Uma trilha que continua entre as salas e portas que deixam vazar o som do outro lado fazem as salas serem percebidas como partes de um mesmo lugar, a nave.
+Por último, o som organiza o espaço. A experiência é dividida em salas (a ponte da nave e uma sala para cada modo), e salas separadas tendem a parecer fases soltas de um jogo. Uma música própria para cada sala, que já começa quando a porta abre, e portas que deixam vazar o som do outro lado fazem a passagem entre as salas ser percebida como um caminho dentro de um mesmo lugar, a nave.
 
 ## 2. Os conceitos da aula que guiaram o desenho
 
@@ -51,7 +51,7 @@ Esta seção acompanha uma sessão de jogo do começo ao fim, do ponto de vista 
 
 ### A chegada
 
-O navegador não deixa uma página tocar som sozinha: é preciso um gesto de quem usa. Por isso a experiência começa em silêncio. No primeiro clique, tecla, toque na tela ou ao entrar no modo VR, a trilha começa. São duas faixas, *Signal* e *In Orbit*, de um minuto cada, que se alternam em laço: quando uma termina, a outra começa do início. A trilha é não diegética e toca em estéreo, presa à cabeça. Ela não pertence à nave; ela pertence à experiência, e é a mesma em todas as salas. Esse é o seu papel principal: dar unidade ao percurso, para que trocar de sala não pareça trocar de jogo.
+O navegador não deixa uma página tocar som sozinha: é preciso um gesto de quem usa. Por isso a experiência começa em silêncio. No primeiro clique, tecla, toque na tela ou ao entrar no modo VR, o som é liberado. A ponte da nave, que é o menu, fica sem música: ali o que se ouve são as portas e os botões. Cada sala principal tem a sua faixa, de um minuto, em laço: *Signal* no Quântico, *In Orbit* no Qubit e *Orbit Pattern* no Circuit. O Vertical Slice repete a faixa do Circuit. A música entra quando a porta da sala começa a abrir, antes de a pessoa passar por ela, então a sala de destino já se anuncia pelo som junto com a vista pelo vão. Se a pessoa se afasta e a porta fecha, a música sai. As trocas são em crossfade de pouco mais de um segundo. A trilha é não diegética e toca em estéreo, presa à cabeça. O papel dela é dar identidade a cada sala: cada modo tem o seu clima, e o silêncio da ponte marca o ponto de partida.
 
 ### A ponte da nave
 
@@ -83,15 +83,15 @@ O inventário prevê para o Quântico um ambiente próprio de drone grave (6), q
 
 ### O Qubit
 
-A porta 2 leva ao Qubit, uma sala com uma galáxia rosa ao fundo e um qubit no centro, na esfera de Bloch, sobre um pilar. No Qubit, a trilha continua, e o inventário prevê a voz do qubit (13): dois tons contínuos saindo do próprio qubit, um para |0⟩ e outro para |1⟩, cada um com volume igual à probabilidade de medir aquele valor. Com a seta no polo de cima, ouve-se só o tom de |0⟩; no equador, os dois tons igualmente; girando a seta, a mistura muda junto. É a sonificação do estado, e é a aplicação mais direta da escuta reduzida no projeto. Quando o jogador encontra o estado pedido pelo desafio, um som de acerto (14), não diegético, fecha a tarefa. Os dois sons ainda não estão no jogo.
+A porta 2 leva ao Qubit, uma sala com uma galáxia rosa ao fundo e um qubit no centro, na esfera de Bloch, sobre um pilar. No Qubit toca a faixa *In Orbit*, e o inventário prevê a voz do qubit (13): dois tons contínuos saindo do próprio qubit, um para |0⟩ e outro para |1⟩, cada um com volume igual à probabilidade de medir aquele valor. Com a seta no polo de cima, ouve-se só o tom de |0⟩; no equador, os dois tons igualmente; girando a seta, a mistura muda junto. É a sonificação do estado, e é a aplicação mais direta da escuta reduzida no projeto. Quando o jogador encontra o estado pedido pelo desafio, um som de acerto (14), não diegético, fecha a tarefa. Os dois sons ainda não estão no jogo.
 
 ### A fase Assets
 
-A porta 4 leva à galeria com todos os assets do jogo, cada um girando sobre um pedestal. A galeria não tem som próprio no inventário: nela toca só a trilha, porque é um espaço de observação, e os assets que ela mostra têm o seu som no lugar onde são usados.
+A porta 4 leva à galeria com todos os assets do jogo, cada um girando sobre um pedestal. A galeria não tem som próprio no inventário: ela também não tem música, porque é um espaço de observação, e os assets que ela mostra têm o seu som no lugar onde são usados.
 
 ### O Circuit
 
-A porta 3 leva ao Circuit, o modo de montar circuitos quânticos, que está em desenvolvimento. Os sons do Circuit serão desenhados junto com as suas mecânicas; por enquanto, a sala toca só a trilha.
+A porta 3 leva ao Circuit, o modo de montar circuitos quânticos, que está em desenvolvimento. Nela toca a faixa *Orbit Pattern*, que se repete no Vertical Slice, o museu onde o circuito é uma das exposições. Os efeitos do Circuit, como o fluxo do botão Rodar, ainda não têm som.
 
 ## 5. Inventário de assets sonoros
 
@@ -113,7 +113,7 @@ Camada: voz (VO), efeito (FX) ou trilha. Regime: diegético (no mundo da cena), 
 | 12 | Pulsação ao afastar as girafas | FX (sintetizado) | Metadiegético | Girafas a mais de 3 m uma da outra | Estéreo, preso à cabeça | **Narrativa:** um som interno de tensão, como se fosse de quem joga, enquanto a ligação é esticada. |
 | 13 | Voz do qubit | FX (sintetizado, contínuo) | Diegético | Sempre no mapa Qubit; muda ao girar a seta | Posicional no qubit; binaural no Quest | **Narrativa:** sonificação do estado. Um tom para \|0⟩ e outro para \|1⟩, com o volume de cada um igual à sua probabilidade: a superposição é ouvida como mistura. |
 | 14 | Acerto do desafio | FX (sintetizado) | Não diegético | Encontrar o estado pedido | Estéreo, preso à cabeça | **Narrativa:** recompensa o acerto e fecha o desafio. |
-| 15 | Trilha do jogo | Trilha (duas faixas em laço: *Signal* e *In Orbit*) | Não diegético | Primeiro clique ou entrar no VR; quando uma faixa termina, começa a outra | Estéreo, preso à cabeça; baixa durante a narração | **Ambiental:** dá unidade às salas, que passam a ser um só lugar com a mesma música, e cria o clima espacial da nave. Baixa quando o narrador fala para a voz ficar clara. |
+| 15 | Trilha do jogo | Trilha (uma faixa em laço por sala: *Signal* no Quântico, *In Orbit* no Qubit, *Orbit Pattern* no Circuit e no Vertical Slice) | Não diegético | A porta da sala começa a abrir; sai se a porta fecha sem a pessoa entrar ou ao voltar à ponte | Estéreo, preso à cabeça; crossfade entre faixas; baixa durante a narração | **Ambiental:** dá a cada sala o seu clima e anuncia o destino quando a porta abre. A ponte fica em silêncio para marcar o ponto de partida. Baixa quando o narrador fala para a voz ficar clara. |
 
 A justificativa de cada linha segue uma das funções do som vistas na aula. As linhas marcadas como **ambientais** estabelecem o lugar e a matéria das coisas: o zumbido diz que a nave funciona, o foley da girafa diz que ela é de borracha, a trilha diz que tudo é a mesma nave. As marcadas como **narrativas** conduzem a pessoa pela experiência e carregam conteúdo: a porta anuncia a passagem, a narração entrega a teoria, os tons da medição e do qubit são o próprio estado quântico em forma de som. A linha do **silêncio** é a única cuja função é a ausência.
 
@@ -126,7 +126,7 @@ Quatro das quinze linhas já tocam no jogo publicado, e elas cobrem as três cam
 | 2 | Porta abrindo | `jogo/assets/audio/porta.mp3`, tocado como som posicional na porta que abre |
 | 4 | Bipe de interface | `jogo/assets/audio/bipe.mp3` |
 | 5 | Narração dos fenômenos | `jogo/assets/audio/superposicao.mp3`, `medicao.mp3`, `emaranhamento.mp3` |
-| 15 | Trilha do jogo | `jogo/assets/audio/trilha-signal.mp3`, `trilha-orbit.mp3` |
+| 15 | Trilha do jogo | `jogo/assets/audio/trilha-signal.mp3`, `trilha-orbit.mp3`, `trilha-orbit-pattern.mp3` |
 
 As outras onze linhas estão desenhadas com camada, regime, gatilho e formato. Todas elas entram pelo mesmo componente de som descrito na seção 7, ouvindo eventos que os objetos do jogo já emitem ou passarão a emitir; os tons do qubit, das girafas e da medição podem ser sintetizados no próprio navegador, sem arquivo de áudio.
 
@@ -148,12 +148,15 @@ Todo o som do jogo sai de um único componente, `som`, preso à cena ([`som.js`]
 
 ```mermaid
 flowchart LR
-  G["Primeiro gesto<br/>clique, tecla, toque ou entrar no VR"] --> T["Trilha<br/>Signal e In Orbit em laço"]
+  G["Primeiro gesto<br/>clique, tecla, toque ou entrar no VR"] --> T["Trilha da sala<br/>em laço, crossfade"]
   B["botao-acao<br/>qualquer botão"] --> BI["Bipe"]
   B -- "foco:fenômeno" --> N["Narração do fenômeno"]
   M["mapa-mudou"] -- "entrou no Quântico" --> N
   M -- "saiu do Quântico" --> C["Cala o narrador"]
   P["porta-abrindo<br/>porta a menos de 2 m ou clicada"] --> PO["Som da porta<br/>posicional, na própria porta"]
+  P -- "música da sala de destino" --> T
+  F["porta-fechando<br/>sem entrar"] -- "silêncio na ponte" --> T
+  M -- "sala com música" --> T
   N -. "trilha baixa para 0,1" .-> T
   C -. "trilha volta para 0,35" .-> T
 ```
@@ -175,7 +178,7 @@ O segundo caminho é o áudio posicional do three.js, o motor gráfico por baixo
 
 | Som | Volume | Regra |
 |---|---|---|
-| Trilha | 0,35 | Uma faixa por vez; quando uma termina, a outra começa do início |
+| Trilha | 0,35 | Uma faixa por sala, em laço; na troca, uma sobe e a outra desce em pouco mais de um segundo |
 | Trilha durante a narração | 0,1 | *Ducking*: a música baixa e não para, e só volta quando a fala atual termina |
 | Narração | 1,0 | Uma fala por vez; escolher outro fenômeno interrompe a fala anterior e começa a nova |
 | Bipe | 0,5 | Volta ao início a cada clique, então cliques rápidos não se acumulam |
@@ -203,19 +206,21 @@ A implementação do som passou por alguns problemas, e cada um deixou uma regra
 |---|---|---|---|---|---|
 | `trilha-signal.mp3` | 15 | 60 s | 938 KB | Estéreo, 48 kHz | Faixa *Signal*, convertida de WAV |
 | `trilha-orbit.mp3` | 15 | 60 s | 938 KB | Estéreo, 48 kHz | Faixa *In Orbit*, convertida de WAV |
+| `trilha-orbit-pattern.mp3` | 15 | 60 s | 938 KB | Estéreo, 48 kHz | Faixa *Orbit Pattern*, convertida de WAV |
 | `superposicao.mp3` | 5 | 18 s | 298 KB | Mono, 44,1 kHz | Narração gerada no ElevenLabs |
 | `medicao.mp3` | 5 | 25 s | 407 KB | Mono, 44,1 kHz | Narração gerada no ElevenLabs |
 | `emaranhamento.mp3` | 5 | 15 s | 255 KB | Mono, 44,1 kHz | Narração gerada no ElevenLabs |
 | `porta.mp3` | 2 | 0,7 s | 12 KB | Estéreo, 48 kHz | Laser curto, convertido de WAV |
 | `bipe.mp3` | 4 | 0,7 s | 12 KB | Estéreo, 48 kHz | Laser curto, variação mais aguda, convertido de WAV |
 
-Todos estão em `jogo/assets/audio/`, em MP3 de 128 kb/s, e somam cerca de 2,9 MB. As três narrações somam menos de um minuto de voz, o que combina com a ideia de textos curtos: o narrador apresenta o fenômeno e sai de cena, deixando o jogador com o objeto.
+Todos estão em `jogo/assets/audio/`, em MP3 de 128 kb/s, e somam cerca de 3,8 MB. As três narrações somam menos de um minuto de voz, o que combina com a ideia de textos curtos: o narrador apresenta o fenômeno e sai de cena, deixando o jogador com o objeto.
 
 ## 8. Como testar os sons
 
 | # | Ação | Resultado esperado | PC (Chrome) | Quest 3 |
 |---|---|---|---|---|
-| 15 | Abrir o jogo e clicar em qualquer lugar | A trilha começa; ao fim de uma faixa, começa a outra | Verificado | Verificado |
+| 15 | Chegar perto de uma porta na ponte | A porta abre e a música da sala de destino entra; ao se afastar, a porta fecha e a ponte volta ao silêncio | Verificado | Não testado |
+| 15 | Entrar em cada sala | Quântico: *Signal*; Qubit: *In Orbit*; Circuit e Vertical Slice: *Orbit Pattern*; ponte e galeria sem música | Verificado | Não testado |
 | 5 | Entrar no Quântico pela porta 1 | O narrador lê o fenômeno em foco e a trilha baixa | Verificado | Verificado |
 | 5 | Escolher outro fenômeno na barra lateral no meio de uma fala | A fala antiga para, a nova começa e a trilha continua baixa | Verificado | Verificado |
 | 5 | Voltar ao menu durante uma fala | O narrador para e a trilha volta ao volume normal | Verificado | Verificado |

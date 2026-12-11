@@ -23,7 +23,7 @@ O jogo começa na ponte de uma nave espacial, com a Terra na janela. Cada sala t
 | 4 | **Assets** | Galeria com todos os assets do jogo, cada um girando sobre um pedestal | Funcional |
 | 5 | **Vertical Slice** | Museu com três exposições separadas: o emaranhamento das girafas, o qubit e o circuito | Funcional |
 
-A trilha toca em laço entre duas faixas, o narrador lê cada fenômeno do Quântico e as portas soam de onde estão.
+Cada sala tem a sua música em laço, que entra quando a porta abre, o narrador lê cada fenômeno do Quântico e as portas soam de onde estão.
 
 **Por que VR?** Em 2D, faria mais sentido criar diagramas e simuladores voltados a cálculo. Aqui o objetivo é o **aprendizado imersivo**: estar "dentro" da escala atômica permite sentir os conceitos (estados, rotações, correlações) em vez de só calculá-los.
 
@@ -166,6 +166,7 @@ Acesse https://localhost:8443. Para abrir no headset pela rede local, siga a se�
     * Cabos entre quaisquer fios e botão Rodar, com simulação de três qubits e fluxo de luz pelo circuito
     * Entrada sem as mãos no museu: mirar com o olhar e confirmar com um aceno de cabeça, com a força do aceno na velocidade do fluxo
     * Documentação do vertical slice com as atividades da aula 4
+    * Uma música por sala, que entra quando a porta abre; a ponte fica em silêncio
 
 * 0.5.0 - 04/12/2026
     * UX refeito: o menu virou a ponte de uma nave, com uma porta por sala que abre ao chegar perto e mostra o destino pelo vão

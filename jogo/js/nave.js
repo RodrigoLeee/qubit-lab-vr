@@ -282,6 +282,7 @@
       const abrir = this.indo || d < this.data.abrir;
       // avisa quando a porta começa a abrir (o som da porta sai dela, em js/som.js)
       if (abrir && !this.abrindo) this.el.emit('porta-abrindo');
+      if (!abrir && this.abrindo) this.el.emit('porta-fechando');
       this.abrindo = abrir;
       const passo = Math.min(dt, 50) / this.data.duracao;
       this.abertura = Math.max(0, Math.min(1, this.abertura + (abrir ? passo : -passo)));
