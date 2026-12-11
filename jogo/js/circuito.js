@@ -150,6 +150,11 @@
         });
       });
       this.montarBotaoRodar();
+      // anel rosa que mostra onde a ponta do cabo vai cair enquanto ela está na mão
+      this.mira = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.009, 8, 32),
+        new THREE.MeshBasicMaterial({ color: ROSA, fog: false }));
+      this.mira.visible = false;
+      this.el.object3D.add(this.mira);
     },
 
     // O botão de executar modelado no Blender, no canto de baixo do painel, depois dos detectores.
@@ -255,6 +260,7 @@
       if (!cursor || !this.modelos) return;
       if (nome === 'cabo') {
         const el = this.novaEntidade(this.ponta(), cursor, soltar);
+        el.ehPonta = true;
         el.addEventListener('item-solto', () => this.soltarPrimeiraPonta(el));
         return;
       }
@@ -373,6 +379,7 @@
       solta.classList.add('interagivel');
       solta.setAttribute('pegavel', 'cair: false; distancia: 0.6');
       solta.setObject3D('mesh', this.ponta());
+      solta.ehPonta = true;
       this.posPonto(a, solta.object3D.position).add(new THREE.Vector3(0.12, -0.08, 0.06));
       this.el.appendChild(solta);
       const cabo = { a, b: null, solta, linha: this.copia('cnot-ligacao') };
@@ -551,13 +558,19 @@
       if (!this.modelos || !QL.visivel(this.el.object3D)) return;
       if (this.fluxo) this.animarFluxo(agora);
       // encaixe livre mais perto da peça que está na mão cresce um pouco
-      let alvo = null;
+      let alvo = null, pontoCabo = null;
       this.el.querySelectorAll('[pegavel]').forEach((p) => {
         const peg = p.components.pegavel;
         if (!peg || !peg.cursor) return;
         if (peg.cursor === this.el.sceneEl) this.seguirMouse(p);
         if (!alvo && this.pecas.has(p)) alvo = this.encaixeLivreMaisPerto(p);
+        if (!pontoCabo && p.ehPonta) pontoCabo = this.pontoMaisPerto(p);
       });
+      this.mira.visible = !!pontoCabo;
+      if (pontoCabo) {
+        this.posPonto(pontoCabo, this.mira.position);
+        this.mira.position.z += 0.02;
+      }
       this.encaixes.forEach((e) => e.obj.scale.setScalar(e === alvo ? 1.35 : 1));
 
       // cabos: a barra vai do centro de uma peça até a outra (ou até a ponta solta)
