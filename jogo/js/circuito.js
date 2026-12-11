@@ -157,6 +157,7 @@
       const el = document.createElement('a-entity');
       if (QL.visivel(this.el.object3D)) el.classList.add('botao');
       else el.dataset.classeAtiva = 'botao';
+      el.setAttribute('aceno-alvo', '');   // também roda com olhar e aceno (olhar-aceno.js)
       const malha = this.copia('botao-executar');
       malha.rotation.x = Math.PI / 2;
       malha.scale.setScalar(0.7);
@@ -168,6 +169,7 @@
       el.addEventListener('mouseenter', () => malha.scale.setScalar(0.8));
       el.addEventListener('mouseleave', () => malha.scale.setScalar(0.7));
       el.addEventListener('click', (e) => {
+        this.forca = e.detail && e.detail.forca;   // amplitude do aceno, quando vem dele
         QL.vibrar(e.detail && e.detail.cursorEl, 0.5, 40);
         this.el.sceneEl.emit('botao-acao', { acao: this.data.prefixo + 'rodar' });
       });
@@ -454,10 +456,14 @@
     rodar: function () {
       if (!this.modelos || this.fluxo) return;
       const resultado = this.simular();
+      // aceno mais forte, fluxo mais rápido: 15 graus dão o tempo normal
+      const forca = this.forca;
+      this.forca = null;
+      const duracao = forca ? Math.min(4000, Math.max(1500, DURACAO * 15 / forca)) : DURACAO;
       this.resultados.forEach((r) => r.userData.escrever(' ', '#FFF3B0'));
       const brilho = (raio, opacidade) => new THREE.Mesh(new THREE.SphereGeometry(raio, 12, 8),
         new THREE.MeshBasicMaterial({ color: LUZ, transparent: true, opacity: opacidade, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-      const fluxo = { t0: null, resultado, trilhas: [], cabecas: [], pulsos: [], piscando: [], feitos: new Set(), fim: null };
+      const fluxo = { t0: null, duracao, resultado, trilhas: [], cabecas: [], pulsos: [], piscando: [], feitos: new Set(), fim: null };
       FIOS.forEach((y) => {
         const geo = new THREE.BoxGeometry(1, 0.024, 0.024);
         geo.translate(0.5, 0, 0);
@@ -502,7 +508,7 @@
     animarFluxo: function (agora) {
       const f = this.fluxo;
       if (f.t0 === null) f.t0 = agora;
-      const s = Math.min(1, (agora - f.t0) / DURACAO);
+      const s = Math.min(1, (agora - f.t0) / f.duracao);
       const x = X_ENTRADA + s * (X_SAIDA - X_ENTRADA);
       f.trilhas.forEach((t) => { t.scale.x = Math.max(0.001, x - X_ENTRADA); });
       f.cabecas.forEach((c) => { c.position.x = x; c.visible = s < 1; });
