@@ -264,8 +264,10 @@
             <a-entity botao-neon="texto: PEÇAS; subtexto: Puxe para o painel; largura: 0.42; altura: 0.17; tamanhoTexto: 0.42; cor: #ffe600"
                       position="0 1.81 0"></a-entity>
             <a-entity id="paleta-vs-circ" position="0 1.25 0"></a-entity>
-            <a-entity class="botao" position="0 0.77 0"
-                      botao-neon="texto: Limpar; largura: 0.3; altura: 0.12; tamanhoTexto: 0.5; cor: #ffe600; acao: vs-circ-limpar"></a-entity>
+            <a-entity class="botao" position="-0.12 0.77 0"
+                      botao-neon="texto: Rodar; largura: 0.22; altura: 0.12; tamanhoTexto: 0.5; cor: #ffe600; acao: vs-circ-rodar"></a-entity>
+            <a-entity class="botao" position="0.12 0.77 0"
+                      botao-neon="texto: Limpar; largura: 0.22; altura: 0.12; tamanhoTexto: 0.5; cor: #ffe600; acao: vs-circ-limpar"></a-entity>
           </a-entity>
         </a-entity>
 
@@ -276,7 +278,7 @@
       <!-- ===== Mapa: Circuit (plataforma grande) ===== -->
       <a-entity mapa="nome: circuit; tamanho: 40; inicioZ: 3; cor: #ffe600; ceu: sol; nevoa: 0.02; corNevoa: #ff8a3a">
         <a-entity plataforma-neon="tamanho: 40; cor: #ffe600"></a-entity>
-        <a-entity botao-neon="texto: CIRCUIT; subtexto: Puxe as peças da barra e monte o circuito no painel; largura: 3.4; altura: 1.1; tamanhoTexto: 0.4; cor: #ffe600"
+        <a-entity botao-neon="texto: CIRCUIT; subtexto: Monte o circuito no painel, ligue os fios com cabos e aperte Rodar; largura: 3.4; altura: 1.1; tamanhoTexto: 0.4; cor: #ffe600"
                   position="0 3.0 -1"></a-entity>
 
         <!-- Montador: painel com três fios, encaixes e detectores (peças de circuit-pecas.glb) -->
@@ -287,8 +289,10 @@
           <a-entity botao-neon="texto: PEÇAS; subtexto: Puxe para o painel; largura: 0.42; altura: 0.17; tamanhoTexto: 0.42; cor: #ffe600"
                     position="0 0.56 0"></a-entity>
           <a-entity id="paleta-circuito" position="0 0 0"></a-entity>
-          <a-entity class="botao" position="0 -0.48 0"
-                    botao-neon="texto: Limpar; largura: 0.3; altura: 0.12; tamanhoTexto: 0.5; cor: #ffe600; acao: circuito-limpar"></a-entity>
+          <a-entity class="botao" position="-0.12 -0.48 0"
+                    botao-neon="texto: Rodar; largura: 0.22; altura: 0.12; tamanhoTexto: 0.5; cor: #ffe600; acao: circuito-rodar"></a-entity>
+          <a-entity class="botao" position="0.12 -0.48 0"
+                    botao-neon="texto: Limpar; largura: 0.22; altura: 0.12; tamanhoTexto: 0.5; cor: #ffe600; acao: circuito-limpar"></a-entity>
         </a-entity>
 
         <a-entity class="botao" position="-1.2 0.03 2.4" rotation="-90 0 0"

@@ -4,8 +4,11 @@
 // cinco encaixes e um detector. A barra da direita (que acompanha o jogador) tem as peças
 // feitas no Blender (circuit-pecas.glb) e o cabo. Puxar uma peça da barra cria uma cópia na
 // mão; soltá-la perto de um encaixe livre a prende ali. Soltar longe do painel descarta.
-// Cabo: solte a primeira ponta numa peça do painel; a outra ponta fica ao lado, puxe-a e
-// solte em outra peça para ligar as duas.
+// Cabo: solte a primeira ponta em qualquer ponto do painel (peça, encaixe vazio, entrada ou
+// detector, de qualquer fio); a outra ponta fica ao lado, puxe-a e solte em outro ponto.
+// Um Controle ligado por cabo a uma porta de outro fio vira a versão controlada dessa porta
+// (Controle + Alvo é a CNOT; Controle + Z é a CZ). Rodar simula os três qubits e mostra um
+// fluxo de luz correndo pelos fios, pelas portas e pelos cabos até os detectores.
 //
 // Funciona com o mouse, o laser do controle (gatilho ou botão lateral) e a pinça das mãos.
 
@@ -23,6 +26,54 @@
   const COLUNAS = [-0.6, -0.3, 0, 0.3, 0.6];    // encaixes ao longo do fio
   const FRENTE = 0.02;                          // frente do painel
   const ALCANCE = 0.16;                         // distância para prender no encaixe
+  const X_ENTRADA = -0.98, X_SAIDA = 0.98;      // começo e fim de cada fio
+  const DURACAO = 2800;                         // ms do fluxo do começo ao fim do fio
+  const LUZ = 0x9ffcff;                         // cor do fluxo: ciano claro, contrasta com o fio amarelo
+
+  // ---------- Simulação de 3 qubits (vetor de estado com 8 amplitudes complexas) ----------
+  const R = Math.SQRT1_2;
+  const PORTAS = {                              // matriz 2x2 [a, b, c, d], cada termo [re, im]
+    'porta-h': [[R, 0], [R, 0], [R, 0], [-R, 0]],
+    'porta-x': [[0, 0], [1, 0], [1, 0], [0, 0]],
+    'cnot-alvo': [[0, 0], [1, 0], [1, 0], [0, 0]],
+    'porta-y': [[0, 0], [0, -1], [0, 1], [0, 0]],
+    'porta-z': [[1, 0], [0, 0], [0, 0], [-1, 0]],
+    'porta-s': [[1, 0], [0, 0], [0, 0], [0, 1]],
+    'porta-t': [[1, 0], [0, 0], [0, 0], [R, R]]
+  };
+  const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+  const soma = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  const norma2 = (a) => a[0] * a[0] + a[1] * a[1];
+
+  function aplicar(estado, U, alvo, controles) {
+    const m = 1 << alvo;
+    for (let i = 0; i < 8; i++) {
+      if (i & m) continue;
+      if (controles.some((c) => !(i & (1 << c)))) continue;
+      const j = i | m, a = estado[i], b = estado[j];
+      estado[i] = soma(mul(U[0], a), mul(U[1], b));
+      estado[j] = soma(mul(U[2], a), mul(U[3], b));
+    }
+  }
+
+  function chance1(estado, q) {
+    let p = 0;
+    for (let i = 0; i < 8; i++) if (i & (1 << q)) p += norma2(estado[i]);
+    return p;
+  }
+
+  // Mede o qubit q: sorteia 0 ou 1 pela regra de Born e colapsa o estado.
+  function medir(estado, q) {
+    const um = Math.random() < chance1(estado, q);
+    let resto = 0;
+    for (let i = 0; i < 8; i++) {
+      if (!!(i & (1 << q)) !== um) estado[i] = [0, 0];
+      else resto += norma2(estado[i]);
+    }
+    const k = 1 / Math.sqrt(resto || 1);
+    for (let i = 0; i < 8; i++) estado[i] = [estado[i][0] * k, estado[i][1] * k];
+    return um ? 1 : 0;
+  }
 
   AFRAME.registerComponent('montador-circuito', {
     schema: {
@@ -36,6 +87,9 @@
       this.encaixes = [];
       this.pecas = new Set();
       this.cabos = [];
+      this.pontos = [];        // onde um cabo pode ligar: entradas, encaixes e detectores
+      this.resultados = [];    // texto sobre cada detector
+      this.fluxo = null;
       this.v = new THREE.Vector3();
       this.w = new THREE.Vector3();
 
@@ -49,7 +103,7 @@
         this.montarPaleta();
       });
 
-      QL.fenomenos.ouvirAcoes(this, this.data.prefixo, { limpar: this.limpar });
+      QL.fenomenos.ouvirAcoes(this, this.data.prefixo, { limpar: this.limpar, rodar: this.rodar });
     },
 
     // Cópia de uma peça do .glb, com o pivô na origem.
@@ -71,22 +125,53 @@
         fio.scale.x = 1.9;
         raiz.add(fio);
         const entrada = this.copia('entrada-qubit');
-        entrada.position.set(-0.98, y, FRENTE + 0.01);
+        entrada.position.set(X_ENTRADA, y, FRENTE + 0.01);
         raiz.add(entrada);
         const detector = this.copia('detector-saida');
-        detector.position.set(0.98, y, FRENTE + 0.05);
+        detector.position.set(X_SAIDA, y, FRENTE + 0.05);
         detector.scale.setScalar(0.85);
         raiz.add(detector);
+        this.pontos.push({ q, col: -1, pos: new THREE.Vector3(X_ENTRADA, y, FRENTE + 0.1), obj: entrada });
+        this.pontos.push({ q, col: COLUNAS.length, pos: new THREE.Vector3(X_SAIDA, y, FRENTE + 0.1), obj: detector });
+        const res = QL.fenomenos.rotulo(' ', '#FFF3B0', 0.09);
+        res.position.set(X_SAIDA, y + 0.14, FRENTE + 0.08);
+        raiz.add(res);
+        this.resultados[q] = res;
         const nome = QL.fenomenos.rotulo(`q${q}  |0⟩`, '#E6FBFF', 0.09);
         nome.position.set(-1.2, y, FRENTE + 0.05);
         raiz.add(nome);
-        COLUNAS.forEach((x) => {
+        COLUNAS.forEach((x, col) => {
           const e = this.copia('encaixe');
           e.position.set(x, y, FRENTE);
           raiz.add(e);
-          this.encaixes.push({ obj: e, pos: new THREE.Vector3(x, y, FRENTE + 0.1), peca: null, q, x });
+          const encaixe = { obj: e, pos: new THREE.Vector3(x, y, FRENTE + 0.1), peca: null, q, x, col };
+          this.encaixes.push(encaixe);
+          this.pontos.push(encaixe);
         });
       });
+      this.montarBotaoRodar();
+    },
+
+    // O botão de executar modelado no Blender, no canto de baixo do painel, depois dos detectores.
+    montarBotaoRodar: function () {
+      const el = document.createElement('a-entity');
+      if (QL.visivel(this.el.object3D)) el.classList.add('botao');
+      else el.dataset.classeAtiva = 'botao';
+      const malha = this.copia('botao-executar');
+      malha.rotation.x = Math.PI / 2;
+      malha.scale.setScalar(0.7);
+      el.setObject3D('mesh', malha);
+      el.object3D.position.set(X_SAIDA, 0.82, FRENTE + 0.02);
+      const r = QL.fenomenos.rotulo('RODAR', AMARELO, 0.07);
+      r.position.set(-0.3, 0, 0.04);
+      el.object3D.add(r);
+      el.addEventListener('mouseenter', () => malha.scale.setScalar(0.8));
+      el.addEventListener('mouseleave', () => malha.scale.setScalar(0.7));
+      el.addEventListener('click', (e) => {
+        QL.vibrar(e.detail && e.detail.cursorEl, 0.5, 40);
+        this.el.sceneEl.emit('botao-acao', { acao: this.data.prefixo + 'rodar' });
+      });
+      this.el.appendChild(el);
     },
 
     // Barra da direita: uma miniatura de cada peça, que vira uma cópia ao ser puxada.
@@ -127,7 +212,7 @@
     },
 
     ponta: function () {
-      return new THREE.Mesh(new THREE.IcosahedronGeometry(0.022, 1),
+      return new THREE.Mesh(new THREE.IcosahedronGeometry(0.034, 1),
         new THREE.MeshStandardMaterial({ color: ROSA, emissive: ROSA, emissiveIntensity: 0.8 }));
     },
 
@@ -239,42 +324,61 @@
       this.liberar(el);
       this.pecas.delete(el);
       this.cabos = this.cabos.filter((c) => {
-        if (c.a !== el && c.b !== el) return true;
+        if (c.a.peca !== el && !(c.b && c.b.peca === el)) return true;
         this.apagarCabo(c);
         return false;
       });
       el.parentNode && el.parentNode.removeChild(el);
     },
 
-    // A peça encaixada mais perto da ponta do cabo.
-    pecaMaisPerto: function (pontaEl, exceto) {
+    // Ponta de cabo: { peca } quando cai numa peça (o cabo acompanha a peça) ou { ponto }
+    // quando cai num encaixe vazio, numa entrada ou num detector.
+    pontoMaisPerto: function (pontaEl) {
       this.alvoNoPainel(pontaEl, this.v);
       let melhor = null, menor = ALCANCE;
-      this.pecas.forEach((p) => {
-        if (p === exceto || !this.encaixes.some((e) => e.peca === p)) return;
-        const d = p.object3D.position.distanceTo(this.v);
-        if (d < menor) { menor = d; melhor = p; }
+      this.pontos.forEach((pt) => {
+        const d = pt.pos.distanceTo(this.v);
+        if (d < menor) { menor = d; melhor = pt; }
       });
-      return melhor;
+      if (!melhor) return null;
+      return melhor.peca ? { peca: melhor.peca } : { ponto: melhor };
+    },
+
+    // Fio (q) e coluna (-1 entrada, 0 a 4 encaixes, 5 detector) de uma ponta de cabo.
+    gradeDe: function (p) {
+      if (p.peca) {
+        const e = this.encaixes.find((x) => x.peca === p.peca);
+        return e ? { q: e.q, col: e.col } : { q: -9, col: -9 };
+      }
+      return { q: p.ponto.q, col: p.ponto.col };
+    },
+
+    posPonto: function (p, alvo) {
+      return alvo.copy(p.peca ? p.peca.object3D.position : p.ponto.pos);
+    },
+
+    mesmoPonto: function (a, b) {
+      const ga = this.gradeDe(a), gb = this.gradeDe(b);
+      return ga.q === gb.q && ga.col === gb.col;
     },
 
     soltarPrimeiraPonta: function (ponta) {
-      const a = this.pecaMaisPerto(ponta);
+      const a = this.pontoMaisPerto(ponta);
       if (ponta.parentNode) ponta.parentNode.removeChild(ponta);
       if (!a) return;
-      // a outra ponta aparece ao lado da peça, pronta para ser puxada
+      // a outra ponta aparece ao lado, pronta para ser puxada
       const solta = document.createElement('a-entity');
       solta.classList.add('interagivel');
       solta.setAttribute('pegavel', 'cair: false; distancia: 0.6');
       solta.setObject3D('mesh', this.ponta());
-      solta.object3D.position.copy(a.object3D.position).add(new THREE.Vector3(0.12, -0.08, 0.06));
+      this.posPonto(a, solta.object3D.position).add(new THREE.Vector3(0.12, -0.08, 0.06));
       this.el.appendChild(solta);
       const cabo = { a, b: null, solta, linha: this.copia('cnot-ligacao') };
       this.el.object3D.add(cabo.linha);
       this.cabos.push(cabo);
       solta.addEventListener('item-solto', () => {
-        const b = this.pecaMaisPerto(solta, a);
-        if (!b) return; // fica pendurada até ser ligada
+        const b = this.pontoMaisPerto(solta);
+        if (!b || this.mesmoPonto(a, b)) return; // fica pendurada até ser ligada
         cabo.b = b;
         solta.parentNode.removeChild(solta);
         cabo.solta = null;
@@ -296,13 +400,150 @@
     },
 
     limpar: function () {
+      this.pararFluxo();
       Array.from(this.pecas).forEach((p) => this.remover(p));
       this.cabos.forEach((c) => this.apagarCabo(c));
       this.cabos = [];
+      this.resultados.forEach((r) => r.userData.escrever(' ', '#FFF3B0'));
     },
 
-    tick: function () {
+    pecaEm: function (q, col) {
+      const e = this.encaixes.find((x) => x.q === q && x.col === col);
+      return e ? e.peca : null;
+    },
+
+    // Percorre o circuito coluna a coluna e devolve o resultado de cada fio.
+    simular: function () {
+      const estado = Array.from({ length: 8 }, (_, i) => (i === 0 ? [1, 0] : [0, 0]));
+      // controles de cada porta: Controle ligado por cabo a uma porta de outro fio
+      const controles = new Map();
+      const ligar = (alvo, q) => {
+        if (!controles.has(alvo)) controles.set(alvo, new Set());
+        controles.get(alvo).add(q);
+      };
+      this.cabos.forEach((c) => {
+        if (!c.b) return;
+        const ga = this.gradeDe(c.a), gb = this.gradeDe(c.b);
+        const pa = this.pecaEm(ga.q, ga.col), pb = this.pecaEm(gb.q, gb.col);
+        [[pa, ga, pb, gb], [pb, gb, pa, ga]].forEach(([ctrl, gc, alvo, gt]) => {
+          if (ctrl && alvo && ctrl.nomePeca === 'cnot-controle' && PORTAS[alvo.nomePeca] && gc.q !== gt.q) ligar(alvo, gc.q);
+        });
+      });
+      // Alvo sem cabo usa o Controle da mesma coluna, como no desenho da CNOT
+      this.encaixes.forEach((e) => {
+        if (!e.peca || e.peca.nomePeca !== 'cnot-alvo' || controles.has(e.peca)) return;
+        this.encaixes.forEach((o) => {
+          if (o.col === e.col && o.q !== e.q && o.peca && o.peca.nomePeca === 'cnot-controle') ligar(e.peca, o.q);
+        });
+      });
+      const medidos = [];
+      COLUNAS.forEach((_, col) => {
+        FIOS.forEach((_, q) => {
+          const p = this.pecaEm(q, col);
+          if (!p) return;
+          if (PORTAS[p.nomePeca]) aplicar(estado, PORTAS[p.nomePeca], q, Array.from(controles.get(p) || []));
+          else if (p.nomePeca === 'porta-medicao') medidos[q] = medir(estado, q);
+        });
+      });
+      return FIOS.map((_, q) => (medidos[q] !== undefined
+        ? { medido: medidos[q] }
+        : { p1: chance1(estado, q) }));
+    },
+
+    // ---------- Fluxo de luz ao rodar ----------
+    rodar: function () {
+      if (!this.modelos || this.fluxo) return;
+      const resultado = this.simular();
+      this.resultados.forEach((r) => r.userData.escrever(' ', '#FFF3B0'));
+      const brilho = (raio, opacidade) => new THREE.Mesh(new THREE.SphereGeometry(raio, 12, 8),
+        new THREE.MeshBasicMaterial({ color: LUZ, transparent: true, opacity: opacidade, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+      const fluxo = { t0: null, resultado, trilhas: [], cabecas: [], pulsos: [], piscando: [], feitos: new Set(), fim: null };
+      FIOS.forEach((y) => {
+        const geo = new THREE.BoxGeometry(1, 0.024, 0.024);
+        geo.translate(0.5, 0, 0);
+        const trilha = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: LUZ, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+        trilha.position.set(X_ENTRADA, y, FRENTE + 0.07);
+        trilha.scale.x = 0.001;
+        const cabeca = new THREE.Group();
+        cabeca.add(brilho(0.032, 1), brilho(0.075, 0.4));
+        cabeca.position.set(X_ENTRADA, y, FRENTE + 0.08);
+        this.el.object3D.add(trilha, cabeca);
+        fluxo.trilhas.push(trilha);
+        fluxo.cabecas.push(cabeca);
+      });
+      fluxo.brilho = brilho;
+      this.fluxo = fluxo;
+    },
+
+    pararFluxo: function () {
+      const f = this.fluxo;
+      if (!f) return;
+      f.trilhas.concat(f.cabecas, f.pulsos.map((p) => p.malha)).forEach((m) => this.el.object3D.remove(m));
+      f.piscando.forEach((p) => p.obj.scale.setScalar(p.escala));
+      this.fluxo = null;
+    },
+
+    piscar: function (obj, agora) {
+      if (this.fluxo.piscando.some((p) => p.obj === obj)) return;
+      this.fluxo.piscando.push({ obj, t: agora, escala: obj.scale.x });
+    },
+
+    mostrarResultado: function () {
+      this.fluxo.resultado.forEach((r, q) => {
+        if (r.medido !== undefined) this.resultados[q].userData.escrever(`mediu ${r.medido}`, '#FFF3B0');
+        else {
+          const p1 = Math.round(r.p1 * 100);
+          this.resultados[q].userData.escrever(`0: ${100 - p1}%  1: ${p1}%`, '#FFF3B0');
+        }
+      });
+      this.el.sceneEl.emit('botao-acao', { acao: 'circuito-resultado' });
+    },
+
+    animarFluxo: function (agora) {
+      const f = this.fluxo;
+      if (f.t0 === null) f.t0 = agora;
+      const s = Math.min(1, (agora - f.t0) / DURACAO);
+      const x = X_ENTRADA + s * (X_SAIDA - X_ENTRADA);
+      f.trilhas.forEach((t) => { t.scale.x = Math.max(0.001, x - X_ENTRADA); });
+      f.cabecas.forEach((c) => { c.position.x = x; c.visible = s < 1; });
+
+      // a cabeça passou por uma peça: a peça pisca; por uma ponta de cabo: um pulso corre pelo cabo
+      this.encaixes.forEach((e) => {
+        if (e.peca && e.x <= x) this.piscar(e.peca.object3D, agora);
+      });
+      this.pontos.forEach((pt) => { if (pt.obj && pt.col === COLUNAS.length && s >= 1) this.piscar(pt.obj, agora); });
+      this.cabos.forEach((c, i) => {
+        if (!c.b || f.feitos.has(i)) return;
+        const pa = this.posPonto(c.a, new THREE.Vector3()), pb = this.posPonto(c.b, new THREE.Vector3());
+        const [ini, fim] = pa.x <= pb.x ? [pa, pb] : [pb, pa];
+        if (ini.x > x) return;
+        f.feitos.add(i);
+        const malha = new THREE.Group();
+        malha.add(f.brilho(0.03, 1), f.brilho(0.065, 0.4));
+        this.el.object3D.add(malha);
+        f.pulsos.push({ malha, ini: ini.setZ(ini.z + 0.04), fim: fim.setZ(fim.z + 0.04), t: agora });
+      });
+      f.pulsos.forEach((p) => {
+        const k = Math.min(1, (agora - p.t) / 450);
+        p.malha.position.lerpVectors(p.ini, p.fim, k);
+        p.malha.visible = k < 1;
+      });
+      f.piscando.forEach((p) => {
+        const k = (agora - p.t) / 350;
+        p.obj.scale.setScalar(p.escala * (k < 1 ? 1 + 0.35 * Math.sin(Math.PI * k) : 1));
+      });
+
+      if (s >= 1 && f.fim === null) { f.fim = agora; this.mostrarResultado(); }
+      if (f.fim !== null) {
+        const k = (agora - f.fim) / 1400;   // a trilha apaga devagar depois do fim
+        f.trilhas.forEach((t) => { t.material.opacity = 0.95 * Math.max(0, 1 - k); });
+        if (k >= 1) this.pararFluxo();
+      }
+    },
+
+    tick: function (agora) {
       if (!this.modelos || !QL.visivel(this.el.object3D)) return;
+      if (this.fluxo) this.animarFluxo(agora);
       // encaixe livre mais perto da peça que está na mão cresce um pouco
       let alvo = null;
       this.el.querySelectorAll('[pegavel]').forEach((p) => {
@@ -315,8 +556,8 @@
 
       // cabos: a barra vai do centro de uma peça até a outra (ou até a ponta solta)
       this.cabos.forEach((c) => {
-        this.v.copy(c.a.object3D.position);
-        if (c.b) this.w.copy(c.b.object3D.position);
+        this.posPonto(c.a, this.v);
+        if (c.b) this.posPonto(c.b, this.w);
         else this.posLocal(c.solta, this.w);
         const d = this.w.clone().sub(this.v);
         const comp = Math.max(0.001, d.length());

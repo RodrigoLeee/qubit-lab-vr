@@ -19,7 +19,7 @@ O jogo começa na ponte de uma nave espacial, com a Terra na janela. Cada sala t
 |---|---|---|---|
 | 1 | **Quântico** | Superposição, medição e emaranhamento, um fenômeno por vez, com narração | Funcional |
 | 2 | **Qubit** | Girar um qubit na esfera de Bloch e encontrar estados, com o ciclo trigonométrico no equador | Funcional |
-| 3 | **Circuit** | Montar circuitos quânticos puxando portas (H, X, Y, Z, S, T, medição e CNOT) e cabos para um painel com três fios | Funcional (o circuito ainda não executa) |
+| 3 | **Circuit** | Montar circuitos quânticos puxando portas (H, X, Y, Z, S, T, medição e CNOT) e cabos que ligam quaisquer fios, e rodar o circuito: um fluxo de luz percorre o caminho e cada detector mostra o resultado | Funcional |
 | 4 | **Assets** | Galeria com todos os assets do jogo, cada um girando sobre um pedestal | Funcional |
 | 5 | **Vertical Slice** | Museu com três exposições separadas: o emaranhamento das girafas, o qubit e o circuito | Funcional |
 
@@ -158,11 +158,12 @@ Acesse https://localhost:8443. Para abrir no headset pela rede local, siga a se�
 
 ## Histórico de lançamentos
 
-* 0.6.0 - 10/12/2026
+* 0.6.0 - 11/12/2026
     * Quinta porta com o vertical slice: um museu com as exposições do emaranhamento, do qubit e do circuito
     * Destaque ao apontar o que dá para pegar ou medir, com toque no controle
     * Pinça com as mãos para pegar, medir, girar o qubit e apertar botões, sem locomoção
     * Peças da sala Circuit geradas por script no Blender e montador de circuitos com portas e cabos
+    * Cabos entre quaisquer fios e botão Rodar, com simulação de três qubits e fluxo de luz pelo circuito
     * Documentação do vertical slice com as atividades da aula 4
 
 * 0.5.0 - 04/12/2026
