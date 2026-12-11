@@ -39,6 +39,10 @@ AFRAME.registerComponent('pegavel', {
       if (cursor.dataset && cursor.dataset.mao) obj.position.set(0, 0, 0);
       else obj.position.set(0, -0.06, -0.14);
     }
+    // o item na mão sai da mira do laser: senão o raio para nele, a poucos centímetros do
+    // controle, e o laser some justo quando é preciso mirar onde soltar
+    this.semMira = this.el.classList.contains('interagivel');
+    if (this.semMira) this.el.classList.remove('interagivel');
     this.eventoSoltar = eventoSoltar || 'mouseup';
     cursor.addEventListener(this.eventoSoltar, this.aoSoltar);
     QL.vibrar(cursor, 0.5, 40);
@@ -52,6 +56,12 @@ AFRAME.registerComponent('pegavel', {
     this.cursor = null;
     const obj = this.el.object3D;
     this.el.parentEl.object3D.attach(obj);
+    if (this.semMira) {
+      // num mapa já escondido, a classe fica guardada para quando ele abrir de novo
+      if (QL.visivel(obj)) this.el.classList.add('interagivel');
+      else this.el.dataset.classeAtiva = 'interagivel';
+      this.semMira = false;
+    }
     this.el.emit('item-solto');
     if (!this.data.cair) return;
     // cai em pé, mantendo só o giro em volta do eixo vertical
