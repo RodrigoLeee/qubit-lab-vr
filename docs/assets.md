@@ -112,7 +112,7 @@ A separação entre as duas pastas existe por causa da publicação. A pasta `jo
 | Menu | Botões neon, Terra e estrelas | Ponte da nave e uma porta por modo |
 | Qubit | Esfera de Bloch, vetor, ciclo trigonométrico, painel e pilar | Nenhum: tudo representa o estado do qubit |
 | Quântico | Representações dos fenômenos e a esfera de metal da medição | Girafa de borracha |
-| Circuit (em desenvolvimento) | Fios de luz e estado atravessando o circuito | Bancada e portas quânticas como peças encaixáveis |
+| Circuit | Fluxo de luz que percorre o circuito, cabos entre os fios e resultados nos detectores | Painel, encaixes, portas quânticas, controle e alvo, entrada, detector e botão Rodar, todos de `circuit-pecas.glb` |
 
 A tabela mostra como a regra da seção 1 se distribuiu pelas salas. O menu é o lugar com mais assets, porque é cenário: a ponte e as portas existem para dar lugar e identidade à experiência. O Qubit é o oposto, uma sala inteira de dados, sem nenhum modelo do Blender. O Quântico mistura os dois: a girafa é o objeto que se pega, e o que ela representa (posições, chances, correlações) é desenhado em código em volta dela.
 
@@ -159,6 +159,10 @@ Capturas feitas no próprio jogo, com o asset na fase Assets ou no lugar onde é
 | Quântico: névoa azul | Qubit: galáxia rosa | Circuit: nascer do sol |
 |---|---|---|
 | ![Névoa azul do Quântico](imagens/assets/nevoa-quantico.jpg) | ![Galáxia rosa do Qubit](imagens/assets/ceu-galaxia.jpg) | ![Nascer do sol do Circuit](imagens/assets/ceu-nascer-do-sol.jpg) |
+
+### Peças do circuito (Blender)
+
+![Sala Circuit com H, controle e alvo ligados por cabo, X, T e medição, depois do Rodar](imagens/assets/circuit-pecas.jpg)
 
 ### A história de cada asset
 
@@ -257,6 +261,22 @@ Cada sala tem um céu próprio, e nenhum deles usa imagem: todos são pintados e
 - **Galáxia rosa (Qubit):** uma nebulosa roxa e rosa ao fundo, uma espiral de partículas brilhantes e um núcleo branco. A galáxia combina com a cor rosa da sala e coloca o qubit, a menor unidade de informação quântica, diante da maior escala do universo.
 - **Nascer do sol (Circuit):** um céu laranja e amarelo com um sol listrado no horizonte, que lembra as paisagens neon dos anos 1980 e dá ao Circuit, a sala da construção, a luz mais quente da experiência.
 
+#### Peças do circuito
+
+As peças da sala Circuit foram modeladas em 09/12/2026, todas num único script, [`circuit.py`](../assets-fonte/scripts/circuit.py), rodado pelo MCP for Blender com o Blender aberto. O script não começa do zero: ele carrega as funções e os materiais de [`modelos.py`](../assets-fonte/scripts/modelos.py), os mesmos da bancada de experimentos e do pedestal do qubit. Assim, as peças nascem no mesmo estilo dos assets anteriores, low-poly e facetado, com hexágonos, filetes neon nas arestas e a textura `metal-painel`.
+
+O circuito foi pensado como um painel vertical de frente para o jogador, como um diagrama de circuito no quadro: os fios dos qubits correm na horizontal e as portas encaixam neles com o símbolo virado para a frente. Cada peça é um nó com nome próprio dentro de um único arquivo, `circuit-pecas.glb`, com pivô no centro e mapa UV. O jogo carrega o arquivo uma vez e clona cada peça pelo nome quando precisa dela ([`circuito.js`](../jogo/js/circuito.js)).
+
+| Grupo | Peças | No jogo |
+|---|---|---|
+| Portas | `porta-h` (ciano), `porta-x` (vermelha), `porta-y` (verde), `porta-z` (azul), `porta-s` (amarela), `porta-t` (laranja), `porta-medicao` (mostrador com ponteiro): blocos de 16 cm, do tamanho da mão | Na barra de peças à direita, de onde são puxadas para o painel |
+| Porta controlada | `cnot-controle` (ponto), `cnot-alvo` (⊕), `cnot-ligacao` (barra de 1 m) | Controle e alvo na barra; a barra de ligação é esticada pelo jogo e vira o cabo entre dois pontos |
+| Pontos do circuito | `encaixe` (hexágono onde a porta é colocada), `entrada-qubit` (emissor do \|0⟩), `detector-saida` (tela com barras de 0 e 1) | Cinco encaixes por fio, com a entrada no começo e o detector no fim, que mostra o resultado depois do Rodar |
+| Acessórios | `painel-circuito` (2,6 × 1,2 m), `botao-executar` (hexágono com o símbolo de play) | O painel é esticado na altura para ir de 30 cm do chão a 1,9 m; o botão fica na faixa de baixo, abaixo dos detectores |
+| Reserva | `porta-vazia`, `fio-curva`, `cabo-energia`, `bandeja-portas` | Modeladas para portas futuras e para a ambientação; ainda não usadas |
+
+Duas decisões vieram dos testes no Quest. A primeira foi o painel: na versão inicial ele ia de 0,7 m a 1,9 m, e o botão Rodar ficava em cima do resultado do terceiro fio; o painel desceu até perto do chão e o botão foi para a faixa livre de baixo. A segunda foi a profundidade do cabo: a ponta ficava 13 cm à frente do encaixe e, vista de lado, parecia cair fora do hexágono; ela passou a ficar rente ao encaixe, com um anel rosa em volta de cada encaixe ligado.
+
 ### Modelos 3D (Blender)
 
 Todos gerados por script Python no Blender, o que permite refazer e ajustar cada um.
@@ -267,6 +287,7 @@ Todos gerados por script Python no Blender, o que permite refazer e ajustar cada
 | Ponte da nave | `assets/models/nave-menu.glb` | 580 | Menu | [`nave_menu.py`](../assets-fonte/scripts/nave_menu.py) |
 | Porta da nave (moldura, folha e campo) | `assets/models/porta-nave.glb` | 246 | Menu: uma porta por modo | [`nave_menu.py`](../assets-fonte/scripts/nave_menu.py) |
 | Esfera de esponja com ponteiro | `assets/models/esfera-esponja.glb` | 1.506 | Fase Assets, como primeira versão da medição (no jogo, foi substituída pela esfera de metal) | [`itens_quantico.py`](../assets-fonte/scripts/itens_quantico.py) |
+| Peças do circuito (20 peças) | `assets/models/circuit-pecas.glb` | 2.842 | Circuit e a exposição do circuito no Vertical Slice | [`circuit.py`](../assets-fonte/scripts/circuit.py) |
 
 O script [`modelos.py`](../assets-fonte/scripts/modelos.py) também modela o pedestal do qubit e a bancada de experimentos do Circuit, que ainda não estão no jogo.
 
@@ -279,6 +300,7 @@ Pelo critério da seção 1, ficam em código os objetos que representam dados o
 | Arquivo | Tamanho | Triângulos | O que pesa |
 |---|---|---|---|
 | `esfera-esponja.glb` | 989 KB | 1.506 | Textura de 1024 px dos poros, embutida |
+| `circuit-pecas.glb` | 744 KB | 2.842 | Textura `metal-painel` e a emissão dela, embutidas; 14 materiais |
 | `nave-menu.glb` | 638 KB | 580 | Textura das chapas do casco |
 | `porta-nave.glb` | 606 KB | 246 | Mesma textura do casco, embutida de novo |
 | `pelucia-girafa.glb` | 130 KB | 4.148 | Geometria; cores sem textura |
@@ -294,7 +316,7 @@ A tabela também mostra onde está a próxima economia possível. A ponte e a po
 | `casco-paineis.png` | Chapas do casco da nave e das portas |
 | `esponja.png` | Superfície da esfera de esponja |
 | `campo-porta.png` | Campo de energia no vão da porta neon |
-| `metal-painel.png`, `metal-painel-emissao.png` | Porta neon e pedestal do qubit |
+| `metal-painel.png`, `metal-painel-emissao.png` | Porta neon, pedestal do qubit e peças do circuito |
 | `circuito.png`, `circuito-emissao.png` | Bancada de experimentos do Circuit |
 
 Todas ficam em [`assets-fonte/texturas`](../assets-fonte/texturas) e entram no jogo embutidas nos `.glb`. As texturas com `-emissao` no nome são mapas de brilho: o que é claro nelas acende no modelo, e é assim que os filetes de luz da porta neon e as trilhas do circuito brilham sem precisar de luzes na cena.
@@ -309,6 +331,7 @@ Na raiz do repositório, com o Blender no PATH:
 | Girafa e esfera de esponja | `blender -b -P assets-fonte/scripts/itens_quantico.py` | `.blend` e `.glb` dos dois itens, com a textura da esponja |
 | Ponte e porta da nave | `blender -b -P assets-fonte/scripts/nave_menu.py` | `nave-menu` e `porta-nave`, `.blend` e `.glb` |
 | Porta neon, pedestal e bancada | `blender -b -P assets-fonte/scripts/modelos.py` | `.blend` e `.glb` de cada um; os `.glb` não são carregados pelo jogo |
+| Peças do circuito | `blender -b -P assets-fonte/scripts/circuit.py` | `circuit-pecas.blend` e `circuit-pecas.glb` |
 | Porta de sala | `blender -b -P assets-fonte/blender/porta-sala.py` | `porta-sala.blend` |
 | Mapa sonoro | `python assets-fonte/scripts/mapa_sonoro.py` | `docs/imagens/mapa-sonoro.png` |
 
