@@ -1,6 +1,6 @@
 # Vertical slice: interação, agência e affordances
 
-Este documento faz as atividades da aula 4 de Experiências Imersivas (*Interação, agência e affordances no espaço tridimensional*) sobre o Qubit Lab VR. Ele escolhe a fatia do jogo que vai ao teste, nomeia o loop central, diz o que fica de fora e monta a tabela de pontos de interação. O teste cruzado ainda não foi feito: as colunas de observação da tabela estão vazias e serão preenchidas quando outra equipe jogar a fatia sem explicação. O que está aqui é o mapeamento do vertical slice, ou seja, como ele foi desenhado para atender o projeto e quais golfos ele promete fechar.
+Este documento faz as atividades da aula 4 de Experiências Imersivas (*Interação, agência e affordances no espaço tridimensional*) sobre o Qubit Lab VR. Ele escolhe a fatia do jogo que vai ao teste, nomeia o loop central, diz o que fica de fora e monta a tabela de pontos de interação. O que está aqui é o mapeamento do vertical slice, ou seja, como ele foi desenhado para atender o projeto e quais golfos ele promete fechar. O teste cruzado foi feito em quatro rodadas com outras equipes, e as recomendações delas estão na seção 7.
 
 ## 1. A fatia no jogo
 
@@ -90,7 +90,7 @@ O trecho dura de três a cinco minutos e segue este percurso:
 
 ### A tabela de pontos de interação
 
-Uma linha por ponto de interação. As colunas de signifier e feedback descrevem o que o jogo faz hoje e qual golfo cada uma deve fechar. As cinco colunas do teste ficam vazias até o teste cruzado, em que a equipe convidada joga sem explicação e pensando em voz alta, enquanto os autores só observam e anotam. Hesitação é golfo de execução; dúvida sobre o resultado é golfo de avaliação.
+Uma linha por ponto de interação. As colunas de signifier e feedback descrevem o que o jogo faz hoje e qual golfo cada uma deve fechar. As cinco colunas do teste servem de roteiro para o teste cruzado, em que a equipe convidada joga sem explicação e pensando em voz alta, enquanto os autores só observam e anotam. Hesitação é golfo de execução; dúvida sobre o resultado é golfo de avaliação. O que as equipes apontaram está registrado por teste na seção 7.
 
 | Ponto de interação | Signifier (golfo de execução) | Feedback (golfo de avaliação): canal, tempo, regime | O que tentou | Onde hesitou | Onde perguntou o que aconteceu | Onde o ritmo quebrou | Onde houve desconforto |
 |---|---|---|---|---|---|---|---|
@@ -155,4 +155,19 @@ A fatia mede a partir de um jogador de pé, com cerca de 1,60 m de altura de olh
 - **A pinça com as mãos ainda não foi testada no Quest:** ela funciona em simulação no PC, mas a leitura real dos dedos só acontece no headset.
 - **Meta de 3 m no emaranhamento:** pede que o jogador ande segurando uma girafa ou estique os dois braços, o que pode ser difícil sentado ou com pouco espaço.
 
-O teste cruzado vai confirmar ou descartar cada um desses riscos e preencher as colunas vazias da tabela da seção 4.
+O teste cruzado confirmou o risco da falta de narração, apontada também na sala Circuit, e trouxe outros que a equipe não tinha previsto, como a vertigem nos céus de universo e a girafa grudada no controle (seção 7).
+
+## 7. Teste cruzado
+
+O teste cruzado foi feito em quatro rodadas. Em cada uma, uma equipe convidada jogou a fatia no Meta Quest 3 sem explicação, enquanto a equipe do Qubit Lab VR observava. As recomendações abaixo são as que as equipes deram ao fim de cada rodada.
+
+| Teste | Recomendação | O que foi observado | Golfo ou critério | Encaminhamento |
+|---|---|---|---|---|
+| 1 | Distância entre a mão e a girafa | No emaranhamento, a girafa segurada fica grudada no controle, colada à mão | Feedback e conforto: o objeto na mão cobre a vista e não parece estar sendo segurado | Afastar a girafa do controle enquanto ela é segurada |
+| 1 | Menu do circuito longe no vertical slice | No museu, a bancada de peças da exposição do circuito fica longe de quem está diante do painel | Golfo de execução: as peças estão disponíveis, mas fora de alcance | Trazer a bancada para perto do jogador, como a barra que acompanha o jogador na sala Circuit |
+| 2 | Tirar o número da porta Assets | A porta da galeria aparece numerada como as salas do jogo | Signifier: o número sugere que a galeria é uma fase do percurso, e ela é só uma vitrine | Tirar a numeração apenas da porta Assets |
+| 2 | Vertigem nos universos | Os céus de universo, com galáxia e espaço, causaram vertigem | Conforto: falta uma referência estável no horizonte, e a galáxia gira ao fundo | Parar o giro da galáxia e dar ao céu uma referência fixa |
+| 3 | Narração no Circuit | A sala Circuit não tem voz, ao contrário do Quântico | Golfo de avaliação e redundância: quem não lê o painel não sabe o que montar nem o que o resultado quer dizer | Gravar uma narração para o Circuit com a mesma voz do Quântico, que toque ao entrar na sala |
+| 4 | Música como a do menu do Wii | A ponte da nave ficou em silêncio, e a equipe sentiu falta de uma música calma de menu | Som e presença: o silêncio na ponte quebra a continuidade entre as salas | Criar uma faixa original inspirada na música do menu do Wii para tocar na ponte |
+
+As seis recomendações ainda não entraram no jogo. Elas são o ponto de partida da próxima versão da fatia.
