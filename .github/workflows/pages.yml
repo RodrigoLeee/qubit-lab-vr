@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.publicacao.outputs.page_url }}
+      url: ${{ steps.publicacao.outputs.page_url || steps.nova_tentativa.outputs.page_url }}
     steps:
       - name: Baixar o repositório
         uses: actions/checkout@v4
@@ -44,6 +44,18 @@ jobs:
         with:
           path: jogo
 
+      # Às vezes o pacote recém-enviado ainda não aparece para esta etapa ("No artifacts
+      # named github-pages were found"). Nesse caso, espera um pouco e tenta de novo.
       - name: Publicar
         id: publicacao
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Esperar antes da nova tentativa
+        if: steps.publicacao.outcome == 'failure'
+        run: sleep 30
+
+      - name: Publicar (nova tentativa)
+        id: nova_tentativa
+        if: steps.publicacao.outcome == 'failure'
         uses: actions/deploy-pages@v4
