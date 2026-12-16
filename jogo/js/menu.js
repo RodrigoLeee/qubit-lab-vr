@@ -136,6 +136,8 @@
       tamanho: { default: 10 },
       inicioZ: { default: 3 },
       obstaculo: { default: 0 }, // raio bloqueado no centro (pilar do qubit)
+      // áreas onde se pode andar, quando o mapa não é quadrado: 'x0 x1 z0 z1, x0 x1 z0 z1'
+      areas: { type: 'array', default: [] },
       cor: { default: '#00ffff' }, // cor da luz central
       ceu: { default: 'espaco' }, // espaco | galaxia | sol | fechado
       nevoa: { default: 0.015 },
@@ -173,7 +175,8 @@
       const rig = document.querySelector('#jogador');
       rig.setAttribute('limites-plataforma', {
         meiaLargura: cfg.tamanho / 2 - 0.4,
-        raioObstaculo: cfg.obstaculo
+        raioObstaculo: cfg.obstaculo,
+        areas: cfg.areas
       });
       rig.components['mover-jogador'].teleportarPara(0, cfg.inicioZ);
 

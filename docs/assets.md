@@ -130,11 +130,11 @@ A galeria é montada pelo componente `vitrine` ([`galeria.js`](../jogo/js/galeri
 
 - **Pedestal:** cilindro escuro de 0,9 m de altura, com dois anéis neon na cor do asset, como o pilar do qubit.
 - **Placa:** nome e origem do asset (Blender ou código, com os triângulos), inclinada 30° na frente do pedestal para ser lida de cima.
-- **Medida automática:** os modelos do Blender chegam em escalas diferentes (a ponte da nave tem 10 m de lado; a girafa cabe na mão). A vitrine mede a caixa do modelo e o escala para caber no pedestal, apoiado no topo e centrado.
+- **Medida automática:** os modelos do Blender chegam em escalas diferentes (a nave em L tem 13 m de comprimento; a girafa cabe na mão). A vitrine mede a caixa do modelo e o escala para caber no pedestal, apoiado no topo e centrado.
 - **Giro lento:** cada asset gira entre 10 e 20 graus por segundo, para ser visto de todos os lados sem andar em volta. Os maiores giram mais devagar.
 - **Arco:** os sete pedestais ficam em arco na frente de quem entra, virados para o centro, com o espaço e a Terra ao fundo.
 
-A medida automática merece uma explicação. Um modelo do Blender pode ter a origem no chão, no centro ou em qualquer canto. A vitrine espera o modelo carregar, percorre todas as malhas, calcula a caixa que envolve todas elas no espaço do próprio modelo e, a partir dela, a escala que faz a maior medida caber no tamanho pedido. Depois move o modelo para que o fundo da caixa encoste no topo do pedestal e o centro fique no eixo de giro. Assim, a ponte da nave, que tem 10 metros, e a girafa, que tem 45 centímetros, aparecem lado a lado em tamanhos comparáveis, cada uma girando em torno do próprio centro.
+A medida automática merece uma explicação. Um modelo do Blender pode ter a origem no chão, no centro ou em qualquer canto. A vitrine espera o modelo carregar, percorre todas as malhas, calcula a caixa que envolve todas elas no espaço do próprio modelo e, a partir dela, a escala que faz a maior medida caber no tamanho pedido. Depois move o modelo para que o fundo da caixa encoste no topo do pedestal e o centro fique no eixo de giro. Assim, a ponte da nave, que tem 13 metros, e a girafa, que tem 45 centímetros, aparecem lado a lado em tamanhos comparáveis, cada uma girando em torno do próprio centro.
 
 A esfera de esponja está na galeria como a **primeira versão da medição**. Ela foi substituída no jogo pela esfera de metal, mas continua na galeria porque mostra o caminho do projeto: a mesma ideia (uma esfera com um ponteiro, como o vetor de estado) feita primeiro como modelo e depois como código.
 
@@ -192,15 +192,21 @@ Metal é um material difícil em tempo real. Um metal polido quase não tem cor 
 
 #### Ponte da nave
 
-A ponte da nave é o cenário do menu desde a reformulação do UX, quando o menu deixou de ser uma lista de botões e virou um lugar. A sala tem 10 por 10 metros e foi desenhada com a estética de uma nave real: casco cinza, costelas estruturais a cada 3 metros entre as portas, painéis de luz branca no teto entre as costelas e uma janela retangular na frente, com um console embaixo. Pela janela se vê a Terra ao longe, e é ela que dá escala ao lugar: o jogador está no espaço, olhando para casa.
+A ponte da nave é o cenário do menu desde a reformulação do UX, quando o menu deixou de ser uma lista de botões e virou um lugar. Ela foi desenhada com a estética de uma nave real: casco cinza, costelas estruturais entre as portas e painéis de luz branca no teto entre as costelas.
 
-As paredes, o teto e o piso usam a textura `casco-paineis.png`, criada para a nave. Ela imita as chapas de um casco: um padrão de tijolos grandes forma os painéis, um segundo padrão de tijolos menores forma as subdivisões, e um ruído leve dá o desgaste. Tudo foi assado com o Cycles numa imagem de 1024 pixels. O modelo inteiro tem só 580 triângulos, porque uma sala é feita de superfícies grandes e planas; o detalhe está na textura e na luz, não na geometria.
+Desde 16/12/2026 a nave tem a forma de um L, com 4 metros de largura:
 
-A primeira versão da ponte tinha portas neon, no estilo das primeiras salas do jogo. No mesmo dia, as portas foram refeitas em cinza, com as mesmas chapas do casco, para que a ponte inteira tivesse a aparência de uma nave real. O neon ficou reservado aos botões e às placas, os elementos que o jogador precisa encontrar.
+- **Corredor das fases:** 11 metros, com as portas do Quântico, do Qubit e do Circuit, na ordem do aprendizado. O jogador começa numa ponta, e a janela fica ao fundo. As portas ficam alternadas nas duas paredes, com 2,3 metros entre uma e outra, para que só uma abra de cada vez quando se anda pelo meio.
+- **Dobra do L:** 4 por 4 metros, com duas paredes de vidro do chão ao teto, na frente e na esquerda. Pela janela se vê a Terra, e é ela que dá escala ao lugar: o jogador está no espaço, olhando para casa. A dobra não tem painéis de luz no teto, para a vista se destacar.
+- **Ala da direita:** 7 metros, com as portas de Assets e Vertical Slice, que não fazem parte da sequência das fases. No fim dela há uma porta fechada com a placa "Em breve", o lugar da próxima sala.
+
+As paredes, o teto e o piso usam a textura `casco-paineis.png`, criada para a nave. Ela imita as chapas de um casco: um padrão de tijolos grandes forma os painéis, um segundo padrão de tijolos menores forma as subdivisões, e um ruído leve dá o desgaste. Tudo foi assado com o Cycles numa imagem de 1024 pixels. O modelo inteiro tem só 1.056 triângulos, porque uma sala é feita de superfícies grandes e planas; o detalhe está na textura e na luz, não na geometria.
+
+A primeira versão da ponte, de 01/12/2026, era uma sala de 10 por 10 metros, com uma janela retangular, um console embaixo dela e portas neon, no estilo das primeiras salas do jogo. No mesmo dia, as portas foram refeitas em cinza, com as mesmas chapas do casco, para que a ponte inteira tivesse a aparência de uma nave real. O neon ficou reservado aos botões e às placas, os elementos que o jogador precisa encontrar.
 
 #### Porta da nave
 
-A porta é o asset que mais mudou ao longo do projeto, e o único com animação feita no Blender. No jogo, há quatro portas iguais na ponte, uma para cada sala, cada uma com o nome da sala acima do vão.
+A porta é o asset que mais mudou ao longo do projeto, e o único com animação feita no Blender. No jogo, há seis portas iguais na nave: uma para cada sala, com o nome dela acima do vão, e uma fechada, no lugar da próxima.
 
 ##### Versões da porta
 
@@ -284,7 +290,7 @@ Todos gerados por script Python no Blender, o que permite refazer e ajustar cada
 | Asset | Arquivo no jogo | Triângulos | Onde aparece | Script de origem |
 |---|---|---|---|---|
 | Girafa de borracha | `assets/models/pelucia-girafa.glb` | 4.148 | Quântico: superposição e emaranhamento | [`itens_quantico.py`](../assets-fonte/scripts/itens_quantico.py) |
-| Ponte da nave | `assets/models/nave-menu.glb` | 580 | Menu | [`nave_menu.py`](../assets-fonte/scripts/nave_menu.py) |
+| Ponte da nave | `assets/models/nave-menu.glb` | 1.056 | Menu | [`nave_menu.py`](../assets-fonte/scripts/nave_menu.py) |
 | Porta da nave (moldura, folha e campo) | `assets/models/porta-nave.glb` | 246 | Menu: uma porta por modo | [`nave_menu.py`](../assets-fonte/scripts/nave_menu.py) |
 | Esfera de esponja com ponteiro | `assets/models/esfera-esponja.glb` | 1.506 | Fase Assets, como primeira versão da medição (no jogo, foi substituída pela esfera de metal) | [`itens_quantico.py`](../assets-fonte/scripts/itens_quantico.py) |
 | Peças do circuito (20 peças) | `assets/models/circuit-pecas.glb` | 2.842 | Circuit e a exposição do circuito no Vertical Slice | [`circuit.py`](../assets-fonte/scripts/circuit.py) |
@@ -301,11 +307,11 @@ Pelo critério da seção 1, ficam em código os objetos que representam dados o
 |---|---|---|---|
 | `esfera-esponja.glb` | 989 KB | 1.506 | Textura de 1024 px dos poros, embutida |
 | `circuit-pecas.glb` | 744 KB | 2.842 | Textura `metal-painel` e a emissão dela, embutidas; 14 materiais |
-| `nave-menu.glb` | 638 KB | 580 | Textura das chapas do casco |
+| `nave-menu.glb` | 661 KB | 1.056 | Textura das chapas do casco |
 | `porta-nave.glb` | 606 KB | 246 | Mesma textura do casco, embutida de novo |
 | `pelucia-girafa.glb` | 130 KB | 4.148 | Geometria; cores sem textura |
 
-Os modelos somam 2,4 MB e o áudio 2,9 MB; o jogo inteiro, com código, tem 5,4 MB. No Quest, o que custa é o número de malhas e o tamanho das texturas, não os triângulos: o modelo com mais triângulos, a girafa, é o mais leve, e a porta é uma malha pequena com uma textura grande.
+Os modelos somam 3,1 MB e o áudio 3,7 MB; o jogo inteiro, com código, tem 7,0 MB. No Quest, o que custa é o número de malhas e o tamanho das texturas, não os triângulos: o modelo com mais triângulos, a girafa, é o mais leve, e a porta é uma malha pequena com uma textura grande.
 
 A tabela também mostra onde está a próxima economia possível. A ponte e a porta carregam a mesma textura de casco, cada uma com a sua cópia. Se as duas compartilhassem um único arquivo de textura, o jogo baixaria cerca de 600 KB a menos. Como o total já é pequeno para o Quest, a duplicação ficou registrada aqui em vez de complicar a exportação.
 

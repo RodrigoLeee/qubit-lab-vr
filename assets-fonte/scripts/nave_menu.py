@@ -1,9 +1,11 @@
-"""Ponte da nave espacial do menu, com a janela de onde se vê a Terra.
+"""Nave espacial do menu, em L, com a janela de vidro do chão ao teto na dobra.
 
 Usa as funções de modelos.py (materiais, extrudar, barra, contorno, exportar). Casco cinza
-e luz branca, sem neon. A sala tem 10 x 10 m; a janela fica na frente (+Y no Blender,
--Z no glTF, para onde o jogador olha ao entrar). As três portas (porta_nave, neste script) são
-colocadas pelo jogo nas paredes da esquerda, de trás e da direita.
+e luz branca, sem neon. No Blender o jogador entra olhando para +Y (-Z no glTF):
+  - corredor das fases (4 x 11 m): portas do Quântico, do Qubit e do Circuit;
+  - dobra do L (4 x 4 m): vidro do chão ao teto na frente e na esquerda, de onde se vê a Terra;
+  - ala à direita (7 x 4 m): portas de Assets e Vertical Slice e o lugar de uma porta futura.
+As portas (porta_nave, neste script) são colocadas pelo jogo nas paredes (index.html).
 
 Uso:
   blender -b -P assets-fonte/scripts/nave_menu.py
@@ -18,8 +20,10 @@ except NameError:
 _fonte = open(os.path.join(_RAIZ, 'assets-fonte', 'scripts', 'modelos.py'), encoding='utf-8').read()
 exec(_fonte.rsplit('porta()\npedestal()\nbancada()', 1)[0], globals())
 
-L, P = 5.0, 5.0          # meia largura (X) e meia profundidade (Y)
-H, HT, LT = 2.6, 3.4, 4.0  # altura da parede, do teto e meia largura do teto
+L = 2.0                    # meia largura do corredor (X de -L a L)
+Y0, YD, Y1 = -10.0, -1.0, 3.0  # começo do corredor, começo da dobra e parede da frente
+X1 = 9.0                   # fim da ala da direita
+H, HT, C = 2.6, 3.2, 0.5   # altura da parede, do teto e recuo do chanfro do teto
 
 
 def textura_casco(nome='casco-paineis', tam=1024):
@@ -93,58 +97,72 @@ def textura_casco(nome='casco-paineis', tam=1024):
 
 def nave():
     """Estética de nave real: casco cinza, costelas estruturais, painéis de luz branca no
-    teto e uma janela retangular simples."""
+    teto e, na dobra do L, duas paredes de vidro do chão ao teto."""
     novo_arquivo('nave-menu')
     casco = material('casco-paineis', textura=textura_casco(), rugosidade=0.6, metalico=0.15)
     estrutura = material('estrutura-cinza', cor=(0.16, 0.165, 0.18, 1), rugosidade=0.55, metalico=0.2)
     piso = material('piso-cinza', cor=(0.2, 0.205, 0.215, 1), rugosidade=0.7, metalico=0.1)
     luz = material('luz-branca', cor=(1, 1, 1, 1), cor_emissao=(1, 0.98, 0.95, 1), forca=3.0,
                    rugosidade=0.3, metalico=0.0)
+    vidro = material('vidro', cor=(0.55, 0.75, 0.9, 1), rugosidade=0.05, metalico=0.0)
+    next(n for n in vidro.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Alpha'].default_value = 0.06
+    vidro.surface_render_method = 'BLENDED'
 
-    # piso, paredes laterais, painéis inclinados, teto e parede do fundo
-    extrudar([(-L, -P), (L, -P), (L, P), (-L, P)], 'XY', -0.1, 0.1, piso)
+    # piso e teto em L
+    planta = [(-L, Y0), (L, Y0), (L, YD), (X1, YD), (X1, Y1), (-L, Y1)]
+    extrudar(planta, 'XY', -0.1, 0.1, piso)
+    extrudar(planta, 'XY', HT, 0.2, casco, uv=2.0)
+
+    # corredor das fases: paredes, chanfros do teto, rodapés e parede do fundo
+    comp, meio = YD - Y0, (Y0 + YD) / 2
     for s in (-1, 1):
-        caixa((0.2, 2 * P, H), (s * (L + 0.1), 0, H / 2), casco, uv=2.0)
-        inclinado = [(s * L, H), (s * (L + 0.2), H), (s * (LT + 0.2), HT + 0.2), (s * LT, HT)]
-        extrudar(inclinado, 'XZ', -P, 2 * P, casco, uv=2.0)
-        # rodapé e faixa de piso mais escura junto às paredes
-        caixa((0.06, 2 * P, 0.12), (s * (L - 0.03), 0, 0.06), estrutura)
-    caixa((2 * LT + 0.4, 2 * P, 0.2), (0, 0, HT + 0.1), casco, uv=2.0)
-    caixa((2 * L + 0.4, 0.2, HT + 0.3), (0, -P - 0.1, (HT + 0.3) / 2), casco, uv=2.0)
+        caixa((0.2, comp, H), (s * (L + 0.1), meio, H / 2), casco, uv=2.0)
+        extrudar([(s * L, H), (s * (L + 0.2), H), (s * (L - C + 0.2), HT + 0.2), (s * (L - C), HT)],
+                 'XZ', Y0, comp, casco, uv=2.0)
+        caixa((0.06, comp, 0.12), (s * (L - 0.03), meio, 0.06), estrutura)
+    caixa((2 * L + 0.4, 0.2, HT + 0.2), (0, Y0 - 0.1, (HT + 0.2) / 2), casco, uv=2.0)
 
-    # parede da frente com a janela retangular
-    jx, jz0, jz1 = 2.6, 0.95, 2.65
-    y = P + 0.1
-    caixa((2 * L + 0.4, 0.2, jz0), (0, y, jz0 / 2), casco, uv=2.0)
-    caixa((2 * L + 0.4, 0.2, HT + 0.3 - jz1), (0, y, (jz1 + HT + 0.3) / 2), casco, uv=2.0)
+    # ala da direita: o mesmo perfil, girado, e a parede do fim (lugar da porta futura)
+    comp, meio = X1 - L, (L + X1) / 2
+    caixa((comp - 0.2, 0.2, H), (meio + 0.1, YD - 0.1, H / 2), casco, uv=2.0)
+    caixa((comp, 0.2, H), (meio, Y1 + 0.1, H / 2), casco, uv=2.0)
+    for y, s in ((YD, -1), (Y1, 1)):
+        extrudar([(y, H), (y + s * 0.2, H), (y + s * (0.2 - C), HT + 0.2), (y - s * C, HT)],
+                 'YZ', L, comp, casco, uv=2.0)
+        caixa((comp, 0.06, 0.12), (meio, y - s * 0.03, 0.06), estrutura)
+    caixa((0.2, Y1 - YD + 0.4, HT + 0.2), (X1 + 0.1, (YD + Y1) / 2, (HT + 0.2) / 2), casco, uv=2.0)
+
+    # triângulos que fecham o vão entre o chanfro e o teto, no encontro com a dobra
     for s in (-1, 1):
-        lado = L + 0.2 - jx
-        caixa((lado, 0.2, jz1 - jz0), (s * (jx + lado / 2), y, (jz0 + jz1) / 2), casco, uv=2.0)
-    moldura = 0.08
-    for z in (jz0, jz1):
-        caixa((2 * jx + 2 * moldura, 0.14, moldura), (0, P - 0.03, z + (moldura / 2 if z == jz1 else -moldura / 2)),
-              estrutura)
+        extrudar([(s * L, H), (s * L, HT), (s * (L - C), HT)], 'XZ', YD - 0.1, 0.1, casco, uv=2.0)
+    for y, s in ((YD, -1), (Y1, 1)):
+        extrudar([(y, H), (y, HT), (y - s * C, HT)], 'YZ', L, 0.1, casco, uv=2.0)
+
+    # dobra do L: vidro do chão ao teto na frente e na esquerda, com uma moldura fina
+    caixa((2 * L, 0.02, HT), (0, Y1 + 0.03, HT / 2), vidro)
+    caixa((0.02, Y1 - YD, HT), (-L - 0.03, (YD + Y1) / 2, HT / 2), vidro)
+    for x, y in ((-L, Y1), (L, Y1), (-L, YD)):
+        caixa((0.12, 0.12, HT), (x, y, HT / 2), estrutura)
+    for z in (0.02, HT - 0.02):
+        caixa((2 * L, 0.1, 0.04), (0, Y1, z), estrutura)
+        caixa((0.1, Y1 - YD, 0.04), (-L, (YD + Y1) / 2, z), estrutura)
+
+    # costelas estruturais entre as portas
+    for y in (-9.9, -8.3, -5.75, -3.45, YD - 0.07):
+        contorno([(-L + 0.05, y, 0), (-L + 0.05, y, H), (-L + C + 0.05, y, HT - 0.05),
+                  (L - C - 0.05, y, HT - 0.05), (L - 0.05, y, H), (L - 0.05, y, 0)], estrutura, 0.14)
+    for x in (L + 0.07, 5.5, 7.75, X1 - 0.07):
+        contorno([(x, YD + 0.05, 0), (x, YD + 0.05, H), (x, YD + C + 0.05, HT - 0.05),
+                  (x, Y1 - C - 0.05, HT - 0.05), (x, Y1 - 0.05, H), (x, Y1 - 0.05, 0)], estrutura, 0.14)
+
+    # painéis de luz branca no teto, entre as costelas; a dobra fica mais escura, para a vista
     for s in (-1, 1):
-        caixa((moldura, 0.14, jz1 - jz0), (s * (jx + moldura / 2), P - 0.03, (jz0 + jz1) / 2), estrutura)
-
-    # costelas estruturais cinza a cada 3 m, entre as portas
-    for yc in (-4.5, -1.6, 1.6, 4.5):
-        contorno([(-L + 0.05, yc, 0.0), (-L + 0.05, yc, H), (-LT + 0.05, yc, HT - 0.05),
-                  (LT - 0.05, yc, HT - 0.05), (L - 0.05, yc, H), (L - 0.05, yc, 0.0)], estrutura, 0.14)
-
-    # painéis de luz branca no teto, entre as costelas
-    for s in (-1, 1):
-        for y0, y1 in ((-4.3, -1.8), (-1.4, 1.4), (1.8, 4.3)):
-            caixa((0.5, y1 - y0, 0.03), (s * 1.6, (y0 + y1) / 2, HT - 0.015), luz)
-
-    # console embaixo da janela
-    perfil = [(P - 1.0, 0), (P - 0.05, 0), (P - 0.05, 0.85), (P - 0.6, 1.0), (P - 1.0, 0.92)]
-    extrudar(perfil, 'YZ', -2.4, 4.8, estrutura, chanfro=0.02)
-    caixa((4.6, 0.02, 0.02), (0, P - 1.0, 0.93), luz)
+        for a, b in ((-9.7, -8.5), (-8.1, -5.95), (-5.55, -3.65), (-3.25, -1.3)):
+            caixa((0.3, b - a, 0.03), (s * 0.8, (a + b) / 2, HT - 0.015), luz)
+        for a, b in ((2.35, 5.3), (5.7, 7.55), (7.95, 8.75)):
+            caixa((b - a, 0.3, 0.03), ((a + b) / 2, 1.0 + s * 0.8, HT - 0.015), luz)
 
     exportar('nave-menu')
-
-
 
 
 def porta_nave():

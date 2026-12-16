@@ -34,7 +34,7 @@ A aula 3 apresentou um vocabulário para pensar o som, e cada termo virou uma pe
 
 ![Mapa sonoro sobre a planta das salas](imagens/mapa-sonoro.png)
 
-O mapa é desenhado sobre a planta das salas da aula 2 ([`planta-salas.jpg`](imagens/planta-salas.jpg)), atualizada com o que mudou desde então. O menu deixou de ser uma lista de botões e virou a ponte de uma nave espacial; cada sala é alcançada por uma porta na parede da ponte, e uma quarta porta leva à fase Assets, a galeria com todos os assets do jogo. Cada número no mapa corresponde a uma linha do inventário da seção 5, e o desenho é gerado por um script ([`mapa_sonoro.py`](../assets-fonte/scripts/mapa_sonoro.py)), o que permite atualizá-lo sempre que a planta ou o inventário mudarem.
+O mapa é desenhado sobre a planta das salas da aula 2 ([`planta-salas.jpg`](imagens/planta-salas.jpg)), atualizada com o que mudou desde então. O menu deixou de ser uma lista de botões e virou a ponte de uma nave espacial; cada sala é alcançada por uma porta na parede da ponte, e uma quarta porta leva à fase Assets, a galeria com todos os assets do jogo. O desenho mostra a ponte como era em 03/12/2026, uma sala quadrada; a nave atual, em L, está descrita na seção 4, e os sons são os mesmos. Cada número no mapa corresponde a uma linha do inventário da seção 5, e o desenho é gerado por um script ([`mapa_sonoro.py`](../assets-fonte/scripts/mapa_sonoro.py)), o que permite atualizá-lo sempre que a planta ou o inventário mudarem.
 
 O mapa tem quatro tipos de marca:
 
@@ -55,9 +55,9 @@ O navegador não deixa uma página tocar som sozinha: é preciso um gesto de que
 
 ### A ponte da nave
 
-O jogador aparece na ponte, uma sala de 10 por 10 metros com uma janela na frente, de onde se vê a Terra ao longe. No inventário, a ponte tem um zumbido grave (1), posicional, saindo do console embaixo da janela. É um som de escuta causal: ninguém precisa ver motor nenhum para entender, pelo zumbido, que a nave está ligada. Esse som ainda não está no jogo.
+O jogador aparece na ponta de um corredor da nave, com uma janela de vidro do chão ao teto ao fundo, de onde se vê a Terra ao longe. A nave tem a forma de um L: no corredor ficam as portas das três fases e, depois da janela, uma ala à direita leva a Assets e Vertical Slice. No inventário, a ponte tem um zumbido grave (1), posicional, saindo da dobra do L, junto da janela. É um som de escuta causal: ninguém precisa ver motor nenhum para entender, pelo zumbido, que a nave está ligada. Esse som ainda não está no jogo.
 
-Nas paredes estão as quatro portas, uma para cada sala. Quando o jogador chega a menos de 2 metros de uma porta, ou clica nela, a folha sobe para dentro da verga e o som da porta toca (2). Este som já está no jogo, e é o primeiro som posicional da experiência: ele sai da própria porta, na altura da folha, e chega aos ouvidos de acordo com a posição e o giro da cabeça. Se a porta está à esquerda, o som vem da esquerda; se o jogador gira a cabeça enquanto a porta abre, o som muda de lado junto. É um laser curto que some, escolhido porque soa como um mecanismo rápido e limpo, combinando com uma nave.
+Nas paredes estão as cinco portas, uma para cada sala, e uma porta fechada no lugar da próxima. No corredor, só uma porta abre de cada vez para quem anda pelo meio, então as músicas entram uma depois da outra. Quando o jogador chega a menos de 2 metros de uma porta, ou clica nela, a folha sobe para dentro da verga e o som da porta toca (2). Este som já está no jogo, e é o primeiro som posicional da experiência: ele sai da própria porta, na altura da folha, e chega aos ouvidos de acordo com a posição e o giro da cabeça. Se a porta está à esquerda, o som vem da esquerda; se o jogador gira a cabeça enquanto a porta abre, o som muda de lado junto. É um laser curto que some, escolhido porque soa como um mecanismo rápido e limpo, combinando com uma nave.
 
 Pelo vão da porta aberta o jogador já vê a sala de destino, ao vivo. No inventário, o som dessa sala também passa pelo vão (3), crescendo à medida que o jogador se aproxima, para que a sala seja ouvida antes de ser vista, como o trovão que se ouve antes de ver a tempestade, exemplo usado na aula. Esse vazamento ainda não está no jogo.
 
@@ -99,7 +99,7 @@ Camada: voz (VO), efeito (FX) ou trilha. Regime: diegético (no mundo da cena), 
 
 | # | Asset | Camada | Regime | Gatilho | Formato e dispositivo | Justificativa |
 |---|-------|--------|--------|---------|-----------------------|---------------|
-| 1 | Zumbido da nave | FX (sintetizado) | Diegético | Entrar no menu; toca em laço | Posicional no console da ponte; binaural no Quest | **Ambiental:** estabelece o lugar. Pela escuta causal, um zumbido grave é lido como uma sala de máquinas, e a ponte passa a ser uma nave em funcionamento. |
+| 1 | Zumbido da nave | FX (sintetizado) | Diegético | Entrar no menu; toca em laço | Posicional na janela da ponte; binaural no Quest | **Ambiental:** estabelece o lugar. Pela escuta causal, um zumbido grave é lido como uma sala de máquinas, e a ponte passa a ser uma nave em funcionamento. |
 | 2 | Porta abrindo | FX (laser curto que some) | Diegético | Jogador a menos de 2 m de uma porta, ou clicar nela | Posicional na porta; binaural no Quest | **Narrativa:** anuncia a passagem. Vindo de um lado, faz o corpo se virar para a porta que abriu. |
 | 3 | Sala de destino pelo vão | Trilha e FX da sala de destino | Diegético | Porta aberta; o volume cresce ao se aproximar | Posicional no vão da porta; binaural no Quest | **Narrativa:** a sala é ouvida antes de ser vista, como o trovão do exemplo da aula. Liga as salas em um único lugar. |
 | 4 | Bipe de interface | FX (laser curto, variação mais aguda) | Não diegético | Clicar em qualquer botão | Estéreo, junto com a vibração do controle | **Ambiental:** confirma a ação sem tirar os olhos do conteúdo. |
