@@ -201,8 +201,8 @@
         const malha = nome === 'cabo' ? this.iconeCabo() : this.copia(nome);
         malha.scale.multiplyScalar(0.6);
         el.setObject3D('mesh', malha);
-        const r = QL.fenomenos.rotulo(texto, '#E6FBFF', 0.035);
-        r.position.set(0, -0.07, 0.02);
+        const r = QL.fenomenos.rotulo(texto, '#E6FBFF', 0.05);
+        r.position.set(0, -0.075, 0.02);
         el.object3D.add(r);
         const puxar = (e, soltar) => this.puxar(nome, e.detail && e.detail.cursorEl, soltar);
         el.addEventListener('mousedown', (e) => puxar(e, 'mouseup'));
