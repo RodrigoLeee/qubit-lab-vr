@@ -129,6 +129,9 @@ def uv_cubo(obj, tamanho):
             loop[camada].uv = (u / tamanho, v / tamanho)
     bm.to_mesh(obj.data)
     bm.free()
+    # mesmo nome em todas as peças: ao juntar, nomes diferentes virariam mapas UV separados
+    # e parte do modelo ficaria sem textura no .glb
+    obj.data.uv_layers[0].name = 'UVMap'
 
 
 def caixa(tam, pos, mat, rot=(0, 0, 0), chanfro=0.0, uv=None):

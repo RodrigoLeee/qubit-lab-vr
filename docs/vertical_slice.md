@@ -68,7 +68,7 @@ O trecho dura de três a cinco minutos e segue este percurso:
 
 | Etapa | Onde | O que o jogador faz | Tempo estimado |
 |---|---|---|---|
-| 1 | Ponte da nave | Encontra a porta 5 na parede esquerda, chega perto e a porta abre mostrando o museu pelo vão | 20 a 30 s |
+| 1 | Ponte da nave | Atravessa o corredor até a janela, vira à direita, encontra a porta 5 e chega perto e a porta abre mostrando o museu pelo vão | 20 a 30 s |
 | 2 | Entrada do museu | Olha em volta e vê as três exposições, cada uma no seu lugar | 10 a 20 s |
 | 3 | Exposição do emaranhamento | Pega as girafas, gira uma e vê a outra girar junto, mede, gira de novo e vê a outra girar ao contrário, tenta afastá-las 3 metros | 1 min a 1 min 30 s |
 | 4 | Exposição do qubit | Gira a seta, acompanha as chances no painel e procura o estado pedido no desafio | 45 s a 1 min |

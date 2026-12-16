@@ -13,7 +13,7 @@
 
 O **Qubit Lab VR** é uma experiência em **realidade virtual** para aprender computação quântica por imersão. Em vez de fórmulas e diagramas numa tela, o usuário entra em salas neon, vê os fenômenos quânticos acontecendo ao seu redor e interage com qubits usando os controles do Meta Quest 3, ou o mouse no navegador do computador.
 
-O jogo começa na ponte de uma nave espacial, com a Terra na janela. Cada sala tem uma porta, que abre quando o jogador chega perto e mostra pelo vão o mapa de destino:
+O jogo começa numa nave espacial em forma de L. No corredor ficam as portas das três fases (Quântico, Qubit e Circuit); na dobra, uma janela de vidro do chão ao teto mostra a Terra; e a ala à direita leva a Assets e Vertical Slice, com uma porta reservada para a próxima sala. Cada porta abre quando o jogador chega perto e mostra pelo vão o mapa de destino:
 
 | Porta | Sala | Objetivo | Status |
 |---|---|---|---|
@@ -122,6 +122,7 @@ A prova de conceito, entregue em 27/11/2026, verifica se a **experiência em Web
 | 02/12/2026 | Menu como ponte de nave, com uma porta por sala | O menu passa a ser um lugar; a porta aberta mostra a sala de destino antes de entrar |
 | 03/12/2026 | Som posicional para o que está no mundo, estéreo para guia e interface | O regime do som decide o formato: a porta soa de onde está; narração, trilha e bipe ficam presos à cabeça ([`mapa_sonoro.md`](docs/mapa_sonoro.md)) |
 | 04/12/2026 | Fase Assets com todos os assets do jogo | Os assets podem ser vistos e avaliados dentro do próprio VR, na escala em que aparecem |
+| 16/12/2026 | Nave em L: corredor com as três fases, janela do chão ao teto na dobra e ala para Assets e Vertical Slice | O corredor mostra a ordem do aprendizado; o que não é fase fica em outro lugar, com espaço para crescer |
 
 ## Configuração para desenvolvimento
 
@@ -157,6 +158,11 @@ Acesse https://localhost:8443. Para abrir no headset pela rede local, siga a se�
 - [Caddy](https://caddyserver.com) e Docker para servir com HTTPS
 
 ## Histórico de lançamentos
+
+* 0.7.0 - 16/12/2026
+    * Nave do menu em L: corredor das fases, janela de vidro do chão ao teto na dobra e ala com Assets, Vertical Slice e uma porta reservada
+    * Música da porta para quando o jogador se afasta ou volta à ponte e troca na porta mais próxima
+    * Barra de peças do circuito acima dos botões Rodar e Limpar, com nomes maiores
 
 * 0.6.0 - 11/12/2026
     * Quinta porta com o vertical slice: um museu com as exposições do emaranhamento, do qubit e do circuito

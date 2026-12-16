@@ -398,15 +398,36 @@ AFRAME.registerComponent('mover-jogador', {
 AFRAME.registerComponent('limites-plataforma', {
   schema: {
     meiaLargura: { default: 4.6 },
-    raioObstaculo: { default: 0 }
+    raioObstaculo: { default: 0 },
+    areas: { type: 'array', default: [] } // retângulos 'x0 x1 z0 z1' (nave em L); vazio = quadrado
   },
   init: function () {
     this.posCamera = new THREE.Vector3();
+  },
+  update: function () {
+    this.retangulos = this.data.areas.map((a) => a.trim().split(/\s+/).map(Number));
+  },
+  // Quanto andar para voltar ao ponto permitido mais próximo, entre todos os retângulos.
+  voltarParaAreas: function (p) {
+    let melhor = null;
+    this.retangulos.forEach(([x0, x1, z0, z1]) => {
+      const dx = Math.min(Math.max(p.x, x0), x1) - p.x;
+      const dz = Math.min(Math.max(p.z, z0), z1) - p.z;
+      const d = Math.hypot(dx, dz);
+      if (!melhor || d < melhor.d) melhor = { dx, dz, d };
+    });
+    return melhor;
   },
   tick: function () {
     const camera = this.el.sceneEl.camera;
     if (!camera) return;
     camera.getWorldPosition(this.posCamera);
+    if (this.retangulos.length) {
+      const v = this.voltarParaAreas(this.posCamera);
+      this.el.object3D.position.x += v.dx;
+      this.el.object3D.position.z += v.dz;
+      return;
+    }
     const { meiaLargura, raioObstaculo } = this.data;
     const p = this.posCamera;
     let dx = 0, dz = 0;
