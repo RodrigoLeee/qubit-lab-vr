@@ -282,8 +282,8 @@
       const abrir = this.indo || d < this.data.abrir;
       // avisa quando a porta começa a abrir (o som da porta sai dela, em js/som.js)
       if (abrir && !this.abrindo) this.el.emit('porta-abrindo');
-      if (!abrir && this.abrindo) this.el.emit('porta-fechando');
       this.abrindo = abrir;
+      this.distancia = this.indo ? 0 : d; // js/som.js toca a música da porta aberta mais próxima
       const passo = Math.min(dt, 50) / this.data.duracao;
       this.abertura = Math.max(0, Math.min(1, this.abertura + (abrir ? passo : -passo)));
       const s = this.abertura * this.abertura * (3 - 2 * this.abertura);
@@ -302,6 +302,7 @@
 
       if (this.abertura >= 1 && (this.indo || d < this.data.entrar)) {
         this.indo = false;
+        this.abrindo = false; // na volta à ponte, a porta começa fechada
         this.mira = 0;
         this.abertura = 0;
         this.folha.scale.y = 1;

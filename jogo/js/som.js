@@ -66,16 +66,6 @@
       this.portas = new Map();
       this.el.addEventListener('porta-abrindo', (e) => {
         this.tocarPorta(e.target);
-        this.tocarTrilha(MUSICAS[e.target.getAttribute('porta-mapa').destino] || null);
-      });
-      // A porta fechou sem a pessoa entrar: a ponte volta ao silêncio.
-      // Se outra porta perto ainda estiver aberta, fica a música dela.
-      this.el.addEventListener('porta-fechando', () => {
-        const mapas = this.el.components.mapas;
-        if (mapas && MUSICAS[mapas.atual]) return;
-        const aberta = Array.from(this.el.querySelectorAll('[porta-mapa]'))
-          .find((p) => p.components['porta-mapa'] && p.components['porta-mapa'].abrindo);
-        this.tocarTrilha(aberta ? MUSICAS[aberta.getAttribute('porta-mapa').destino] || null : null);
       });
 
       // Escolher um fenômeno na barra do Quântico: narra o texto dele.
@@ -87,7 +77,6 @@
 
       // Entrar no Quântico narra o fenômeno em foco; sair dele cala o narrador.
       this.el.addEventListener('mapa-mudou', (e) => {
-        this.tocarTrilha(MUSICAS[e.detail.nome] || null);
         if (e.detail.nome === 'quantico') {
           const foco = document.querySelector('[foco-fenomenos]');
           const atual = foco && foco.components['foco-fenomenos'] && foco.components['foco-fenomenos'].atual;
@@ -96,6 +85,26 @@
           this.calar();
         }
       });
+    },
+
+    // A música que deve tocar agora (null = silêncio). Numa sala, a dela; na ponte, a da
+    // porta aberta mais próxima. É decidida a cada quadro pelo estado atual, e não por
+    // avisos de abrir e fechar, para nenhuma música ficar presa depois que a pessoa sai.
+    musicaDaVez: function () {
+      const mapas = this.el.components.mapas;
+      const sala = mapas && mapas.atual;
+      if (sala !== 'menu') return MUSICAS[sala] || null;
+      if (!this.portasMapa) this.portasMapa = Array.from(this.el.querySelectorAll('[porta-mapa]'));
+      let melhor = null, menor = Infinity;
+      this.portasMapa.forEach((el) => {
+        const porta = el.components['porta-mapa'];
+        if (!porta || !porta.abrindo) return;
+        // folga de 25 cm para a porta atual: no meio de duas, a música não fica alternando
+        const d = porta.distancia - (porta === this.portaDaVez ? 0.25 : 0);
+        if (d < menor) { menor = d; melhor = porta; }
+      });
+      this.portaDaVez = melhor;
+      return melhor ? MUSICAS[melhor.data.destino] || null : null;
     },
 
     // Troca a música (null = silêncio). A nova começa do início; o volume vai no tick.
@@ -110,6 +119,7 @@
 
     // Crossfade: a faixa atual sobe até o volume alvo, as outras descem e param.
     tick: function (t, dt) {
+      this.tocarTrilha(this.musicaDaVez());
       const passo = Math.min(dt || 16, 100) / 1000 * VOLUME_TRILHA / FADE;
       for (const nome in this.faixas) {
         const a = this.faixas[nome];

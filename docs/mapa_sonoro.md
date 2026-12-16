@@ -51,7 +51,7 @@ Esta seção acompanha uma sessão de jogo do começo ao fim, do ponto de vista 
 
 ### A chegada
 
-O navegador não deixa uma página tocar som sozinha: é preciso um gesto de quem usa. Por isso a experiência começa em silêncio. No primeiro clique, tecla, toque na tela ou ao entrar no modo VR, o som é liberado. A ponte da nave, que é o menu, fica sem música: ali o que se ouve são as portas e os botões. Cada sala principal tem a sua faixa, de um minuto, em laço: *Signal* no Quântico, *In Orbit* no Qubit e *Orbit Pattern* no Circuit. O Vertical Slice repete a faixa do Circuit. A música entra quando a porta da sala começa a abrir, antes de a pessoa passar por ela, então a sala de destino já se anuncia pelo som junto com a vista pelo vão. Se a pessoa se afasta e a porta fecha, a música sai. As trocas são em crossfade de pouco mais de um segundo. A trilha é não diegética e toca em estéreo, presa à cabeça. O papel dela é dar identidade a cada sala: cada modo tem o seu clima, e o silêncio da ponte marca o ponto de partida.
+O navegador não deixa uma página tocar som sozinha: é preciso um gesto de quem usa. Por isso a experiência começa em silêncio. No primeiro clique, tecla, toque na tela ou ao entrar no modo VR, o som é liberado. A ponte da nave, que é o menu, fica sem música: ali o que se ouve são as portas e os botões. Cada sala principal tem a sua faixa, de um minuto, em laço: *Signal* no Quântico, *In Orbit* no Qubit e *Orbit Pattern* no Circuit. O Vertical Slice repete a faixa do Circuit. A música entra quando a porta da sala começa a abrir, antes de a pessoa passar por ela, então a sala de destino já se anuncia pelo som junto com a vista pelo vão. Se a pessoa se afasta e a porta fecha, a música sai; se ela chega perto de outra porta, a música dessa porta toma o lugar. Na volta de uma sala, a ponte fica em silêncio. As trocas são em crossfade de pouco mais de um segundo. A trilha é não diegética e toca em estéreo, presa à cabeça. O papel dela é dar identidade a cada sala: cada modo tem o seu clima, e o silêncio da ponte marca o ponto de partida.
 
 ### A ponte da nave
 
@@ -144,7 +144,7 @@ Há uma diferença importante entre o som de um filme e o som de uma experiênci
 
 ## 7. Como o som funciona no jogo
 
-Todo o som do jogo sai de um único componente, `som`, preso à cena ([`som.js`](../jogo/js/som.js)). Ele não conhece as salas nem os botões: só escuta os eventos que eles emitem e decide o que tocar. Essa separação foi uma escolha de arquitetura. Os botões avisam que foram clicados, as portas avisam que começaram a abrir, o gerenciador de mapas avisa que a sala mudou, e nenhum deles precisa saber que existe som. Para acrescentar um som novo, basta o objeto emitir um evento e o componente de som escutá-lo.
+Todo o som do jogo sai de um único componente, `som`, preso à cena ([`som.js`](../jogo/js/som.js)). Ele não conhece as salas nem os botões: escuta os eventos que eles emitem e decide o que tocar. A exceção é a trilha, decidida a cada quadro pelo estado do jogo: numa sala, toca a música dela; na ponte, a da porta aberta mais próxima, ou nenhuma. Essa separação foi uma escolha de arquitetura. Os botões avisam que foram clicados, as portas avisam que começaram a abrir, o gerenciador de mapas avisa que a sala mudou, e nenhum deles precisa saber que existe som. Para acrescentar um som novo, basta o objeto emitir um evento e o componente de som escutá-lo.
 
 ```mermaid
 flowchart LR
@@ -154,8 +154,8 @@ flowchart LR
   M["mapa-mudou"] -- "entrou no Quântico" --> N
   M -- "saiu do Quântico" --> C["Cala o narrador"]
   P["porta-abrindo<br/>porta a menos de 2 m ou clicada"] --> PO["Som da porta<br/>posicional, na própria porta"]
-  P -- "música da sala de destino" --> T
-  F["porta-fechando<br/>sem entrar"] -- "silêncio na ponte" --> T
+  A["Porta aberta<br/>mais próxima"] -- "música da sala de destino" --> T
+  F["Nenhuma porta aberta<br/>na ponte"] -- "silêncio" --> T
   M -- "sala com música" --> T
   N -. "trilha baixa para 0,1" .-> T
   C -. "trilha volta para 0,35" .-> T
