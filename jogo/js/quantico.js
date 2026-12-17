@@ -4,17 +4,31 @@
 // o palco, na frente do jogador, e o anterior volta para dentro dela.
 
 // Barra que acompanha o jogador (posição da câmera), sempre à direita, sem girar com a cabeça.
+// Com 'raio', só acompanha enquanto o jogador está a menos de 'raio' metros do centro do pai
+// (uma exposição do museu); longe dele, desliza de volta para o lugar onde foi posta.
 AFRAME.registerComponent('seguir-camera', {
-  schema: { x: { default: 0.85 }, y: { default: 1.25 }, z: { default: -0.6 } },
+  schema: { x: { default: 0.85 }, y: { default: 1.25 }, z: { default: -0.6 }, raio: { default: 0 } },
   init: function () {
     this.pos = new THREE.Vector3();
+    this.alvo = new THREE.Vector3();
+    this.casa = this.el.object3D.position.clone();
   },
-  tick: function () {
+  tick: function (t, dt) {
     const camera = this.el.sceneEl.camera;
     if (!camera || !QL.visivel(this.el.object3D)) return;
     camera.getWorldPosition(this.pos);
     this.el.object3D.parent.worldToLocal(this.pos);
-    this.el.object3D.position.set(this.pos.x + this.data.x, this.data.y, this.pos.z + this.data.z);
+    const obj = this.el.object3D;
+    if (!this.data.raio) {
+      obj.position.set(this.pos.x + this.data.x, this.data.y, this.pos.z + this.data.z);
+      return;
+    }
+    if (Math.hypot(this.pos.x, this.pos.z) < this.data.raio) {
+      this.alvo.set(this.pos.x + this.data.x, this.data.y, this.pos.z + this.data.z);
+    } else {
+      this.alvo.copy(this.casa);
+    }
+    obj.position.lerp(this.alvo, Math.min(1, (Math.min(dt, 50) / 1000) * 6));
   }
 });
 

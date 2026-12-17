@@ -279,13 +279,14 @@
           <a-entity position="0 2.25 0"
                     botao-neon="texto: Circuito; largura: 1.9; altura: 0.36; tamanhoTexto: 0.5; cor: #ffe600"></a-entity>
           <a-entity montador-circuito="paleta: #paleta-vs-circ; prefixo: vs-circ-"></a-entity>
-          <a-entity position="1.75 0 0.45" rotation="0 -35 0">
+          <!-- Peças: perto da exposição, a barra acompanha o jogador, como na sala Circuit -->
+          <a-entity position="1.75 1.25 0.45" rotation="0 -40 0" seguir-camera="x: 1.0; y: 1.25; z: -0.75; raio: 2">
             <a-entity botao-neon="texto: PEÇAS; subtexto: Puxe para o painel; largura: 0.42; altura: 0.17; tamanhoTexto: 0.42; cor: #ffe600"
-                      position="0 1.91 0"></a-entity>
-            <a-entity id="paleta-vs-circ" position="0 1.35 0"></a-entity>
-            <a-entity class="botao" position="-0.12 0.77 0" aceno-alvo
+                      position="0 0.66 0"></a-entity>
+            <a-entity id="paleta-vs-circ" position="0 0.1 0"></a-entity>
+            <a-entity class="botao" position="-0.12 -0.48 0" aceno-alvo
                       botao-neon="texto: Rodar; largura: 0.22; altura: 0.12; tamanhoTexto: 0.5; cor: #ffe600; acao: vs-circ-rodar"></a-entity>
-            <a-entity class="botao" position="0.12 0.77 0"
+            <a-entity class="botao" position="0.12 -0.48 0"
                       botao-neon="texto: Limpar; largura: 0.22; altura: 0.12; tamanhoTexto: 0.5; cor: #ffe600; acao: vs-circ-limpar"></a-entity>
           </a-entity>
         </a-entity>
@@ -301,7 +302,10 @@
                   position="0 3.0 -1"></a-entity>
 
         <!-- Montador: painel com três fios, encaixes e detectores (peças de circuit-pecas.glb) -->
-        <a-entity montador-circuito="paleta: #paleta-circuito" position="0 0 1.4"></a-entity>
+        <a-entity montador-circuito="paleta: #paleta-circuito; painel: #painel-circuito" position="0 0 1.4"></a-entity>
+
+        <!-- Painel da esquerda: o que é um circuito, como os textos do Quântico -->
+        <a-entity id="painel-circuito" painel-texto="largura: 1.9; altura: 1.55; tamanhoTexto: 44; cor: #ffe600" position="-2.25 1.5 1.9" rotation="0 35 0"></a-entity>
 
         <!-- Barra da direita (acompanha o jogador): as peças e o cabo para puxar até o painel -->
         <a-entity seguir-camera="x: 1.0; y: 1.25; z: -0.75" rotation="0 -40 0">

@@ -159,6 +159,11 @@ Acesse https://localhost:8443. Para abrir no headset pela rede local, siga a se�
 
 ## Histórico de lançamentos
 
+* 0.7.1 - 17/12/2026
+    * Girafa segurada pelo controle mais à frente da mão, como pediu o teste cruzado
+    * Barra de peças do museu acompanha o jogador perto da exposição do circuito
+    * Painel de texto na sala Circuit, à esquerda do montador, como os do Quântico
+
 * 0.7.0 - 16/12/2026
     * Nave do menu em L: corredor das fases, janela de vidro do chão ao teto na dobra e ala com Assets, Vertical Slice e uma porta reservada
     * Música da porta para quando o jogador se afasta ou volta à ponte e troca na porta mais próxima

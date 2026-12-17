@@ -31,6 +31,12 @@
   const Y_RODAR = 0.58;                         // botão Rodar, na faixa livre abaixo dos fios
   const DURACAO = 2800;                         // ms do fluxo do começo ao fim do fio
   const LUZ = 0x9ffcff;                         // cor do fluxo: ciano claro, contrasta com o fio amarelo
+  // Texto fixo do painel da esquerda (também servirá à narração): teoria geral, sem instruções,
+  // do mesmo tamanho dos textos do Quântico.
+  const TITULO_CIRCUITO = 'Circuito quântico';
+  const TEXTO_CIRCUITO = [
+    'Um circuito quântico é uma receita para qubits. Cada fio é um qubit que começa em 0, e cada porta muda o estado dele: a X troca 0 por 1, e a H cria uma superposição. Ligada por cabo, a porta Controle decide se o Alvo muda. No fim, a medição mostra o resultado.'
+  ];
 
   // ---------- Simulação de 3 qubits (vetor de estado com 8 amplitudes complexas) ----------
   const R = Math.SQRT1_2;
@@ -81,10 +87,17 @@
     schema: {
       modelo: { default: '#modelo-circuit' },
       paleta: { type: 'selector' },
+      painel: { type: 'selector' },        // painel-texto com a explicação (opcional)
       prefixo: { default: 'circuito-' }   // ações dos botões (ex.: circuito-limpar)
     },
 
     init: function () {
+      const painelEl = this.data.painel;
+      if (painelEl) {
+        const painel = painelEl.components['painel-texto'];
+        if (painel) painel.mostrar(true, TITULO_CIRCUITO, TEXTO_CIRCUITO);
+        else painelEl.textoPendente = [TITULO_CIRCUITO, TEXTO_CIRCUITO];
+      }
       this.modelos = null;
       this.encaixes = [];
       this.pecas = new Set();
