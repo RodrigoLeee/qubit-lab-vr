@@ -83,7 +83,7 @@
 
   // ---------- Painel de texto com quebra de linha ----------
   AFRAME.registerComponent('painel-texto', {
-    schema: { largura: { default: 1.6 }, altura: { default: 1.1 }, tamanhoTexto: { default: 32 } },
+    schema: { largura: { default: 1.6 }, altura: { default: 1.1 }, tamanhoTexto: { default: 32 }, cor: { default: CIANO } },
     init: function () {
       this.canvas = document.createElement('canvas');
       this.canvas.width = 1024;
@@ -104,7 +104,7 @@
       const W = canvas.width, H = canvas.height, m = 56;
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = 'rgba(3, 10, 30, 0.9)';
-      ctx.strokeStyle = CIANO;
+      ctx.strokeStyle = this.data.cor;
       ctx.lineWidth = 6;
       ctx.beginPath();
       ctx.roundRect(6, 6, W - 12, H - 12, 28);
@@ -112,7 +112,7 @@
       ctx.stroke();
 
       ctx.textBaseline = 'top';
-      ctx.fillStyle = CIANO;
+      ctx.fillStyle = this.data.cor;
       ctx.font = `bold 46px ${FONTE}`;
       ctx.fillText(titulo, m, m);
 
@@ -255,7 +255,7 @@
       this.girafas = this.inicio.map((pos, i) => {
         const el = document.createElement('a-entity');
         el.classList.add('interagivel');
-        el.setAttribute('pegavel', 'cair: false; distancia: 0.9');
+        el.setAttribute('pegavel', 'cair: false; distancia: 0.9; frente: 0.45');
         el.object3D.position.copy(pos);
         el.object3D.scale.setScalar(this.data.escala);
         const modelo = document.createElement('a-entity');
@@ -528,7 +528,7 @@
 
       // a girafa "de verdade", que aparece depois da medição e pode ser pega
       this.real = criarModelo(this.el, this.data.modelo, 0.26, this.data.escala);
-      this.real.el.setAttribute('pegavel', 'cair: false; distancia: 0.9');
+      this.real.el.setAttribute('pegavel', 'cair: false; distancia: 0.9; frente: 0.45');
       this.real.el.object3D.visible = false;
       this.real.el.addEventListener('item-solto', () => { this.espera = Math.max(this.espera, 0.8); });
 

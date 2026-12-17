@@ -4,9 +4,11 @@
 // Girar o pulso gira o item.
 // Computador: segure o botão do mouse sobre o item; ele fica na frente da câmera.
 // Ao soltar, cai no chão (cair: true) ou fica flutuando onde está (cair: false).
+// 'frente' é quanto o item fica à frente do controle: os grandes, como as girafas, vão mais longe
+// para não cobrir a vista nem parecer colados à mão.
 
 AFRAME.registerComponent('pegavel', {
-  schema: { distancia: { default: 0.75 }, cair: { default: true } },
+  schema: { distancia: { default: 0.75 }, cair: { default: true }, frente: { default: 0.14 } },
 
   init: function () {
     this.cursor = null;
@@ -37,7 +39,7 @@ AFRAME.registerComponent('pegavel', {
       cursor.object3D.attach(obj);
       // controle: o item fica um pouco à frente; mão: fica na pinça
       if (cursor.dataset && cursor.dataset.mao) obj.position.set(0, 0, 0);
-      else obj.position.set(0, -0.06, -0.14);
+      else obj.position.set(0, -0.06, -this.data.frente);
     }
     // o item na mão sai da mira do laser: senão o raio para nele, a poucos centímetros do
     // controle, e o laser some justo quando é preciso mirar onde soltar
