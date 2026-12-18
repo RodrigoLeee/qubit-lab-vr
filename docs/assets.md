@@ -97,9 +97,10 @@ jogo/
   assets/
     models/                .glb exportados do Blender, com as texturas embutidas
     audio/                 .mp3
+    textures/              imagens que o jogo carrega soltas (o mapa dos continentes da Terra)
 ```
 
-- **`assets-fonte/`** guarda os arquivos editáveis; **`jogo/assets/`** guarda apenas o que o jogo carrega. As texturas vão dentro de cada `.glb`, então o jogo não carrega imagens soltas.
+- **`assets-fonte/`** guarda os arquivos editáveis; **`jogo/assets/`** guarda apenas o que o jogo carrega. As texturas dos modelos vão dentro de cada `.glb`; a única imagem solta é o mapa dos continentes, que o código usa para pintar a Terra.
 - **Nomes:** minúsculas, sem acentos, com hífen, descrevendo o objeto (`porta-hadamard.glb`, `bancada-circuit.glb`).
 - **Licenças:** usar apenas assets próprios ou com licença que permita uso (por exemplo, CC0), registrando a origem de cada asset de terceiros.
 
@@ -150,9 +151,9 @@ Capturas feitas no próprio jogo, com o asset na fase Assets ou no lugar onde é
 |---|---|---|
 | ![Ponte da nave com a Terra na janela](imagens/assets/ponte-nave.jpg) | ![Porta 1. Quântico fechada](imagens/assets/porta-nave.jpg) | ![Porta aberta mostrando o Quântico](imagens/assets/porta-nave-aberta.jpg) |
 
-| Terra (código) | Qubit, esfera de Bloch (código) |
+| Terra (código e Natural Earth) | Qubit, esfera de Bloch (código) |
 |---|---|
-| ![Terra procedural](imagens/assets/terra.jpg) | ![Qubit na esfera de Bloch](imagens/assets/qubit-bloch.jpg) |
+| ![Terra com os continentes reais](imagens/assets/terra.jpg) | ![Qubit na esfera de Bloch](imagens/assets/qubit-bloch.jpg) |
 
 ### Cenários de cada sala (código)
 
@@ -248,9 +249,22 @@ O detalhe mais elaborado da porta não é um asset, mas depende dele. Todas as s
 
 #### Terra
 
-A Terra aparece em dois lugares: ao longe, pela janela da ponte da nave, e de perto, num pedestal da galeria. Ela é gerada inteiramente em código, no momento em que o jogo abre. Um ruído tridimensional decide, ponto a ponto da esfera, o que é oceano e o que é continente; um segundo ruído, em escala menor, separa as terras secas das verdes; os polos ganham gelo, com uma borda irregular dada pelo mesmo ruído; e uma terceira camada de ruído desenha as nuvens. O resultado é pintado numa textura de 1024 por 512 pixels, no formato que envolve uma esfera.
+A Terra aparece em dois lugares: ao longe, pela janela da ponte da nave, e de perto, num pedestal da galeria. Desde 17/12/2026 os continentes são os reais. O contorno das terras vem do Natural Earth, um conjunto de mapas de domínio público usado em atlas e bibliotecas de geografia, no arquivo `ne_50m_land.geojson`. O script [`terra_continentes.py`](../assets-fonte/scripts/terra_continentes.py) desenha esse contorno numa imagem de 1024 por 512 pixels, no formato que envolve uma esfera, com dois canais:
 
-A Terra não é um mapa real, e isso foi proposital. Ela precisa ser reconhecida como "um planeta azul com continentes e nuvens", e não como um globo para consulta. Gerar em código evitou baixar uma imagem grande de satélite e permite trocar o planeta inteiro mudando a semente do ruído.
+- **Vermelho:** quanto de cada pixel é terra, com a costa suavizada.
+- **Verde:** a proximidade da costa no mar, para o mar raso em volta dos continentes.
+
+O resultado, `terra-continentes.png`, tem 139 KB. O arquivo do Natural Earth não vai para o jogo nem para o repositório, só a imagem gerada.
+
+As cores continuam sendo pintadas em código, no momento em que o jogo abre, no mesmo estilo da Terra anterior:
+
+- **Terra firme:** deserto nas faixas entre 15° e 35° de latitude, onde ficam o Saara, a Arábia e o interior da Austrália; verde nos trópicos; e tons mais frios acima de 52°.
+- **Gelo:** na Antártida, na Groenlândia e no mar do Ártico, com a borda irregular dada por um ruído.
+- **Nuvens:** continuam sendo um ruído tridimensional, numa segunda esfera um pouco maior, que gira mais rápido que o planeta.
+
+A Terra da janela e a da galeria usam a mesma textura, pintada uma vez só.
+
+A primeira versão, de 02/12/2026, tinha continentes inventados por ruído. A ideia era que a Terra fosse reconhecida como "um planeta azul com continentes e nuvens", sem baixar uma imagem grande de satélite. Na prática, os continentes inventados faziam o planeta parecer outro, e não a Terra vista da nave. Com o contorno do Natural Earth e as cores pintadas em código, a Terra fica reconhecível e o jogo baixa 139 KB, contra vários megabytes de uma foto de satélite.
 
 #### Qubit
 
@@ -299,7 +313,7 @@ O script [`modelos.py`](../assets-fonte/scripts/modelos.py) também modela o ped
 
 ### Gerados em código
 
-Pelo critério da seção 1, ficam em código os objetos que representam dados ou que se beneficiam de variação procedural: a Terra (continentes e nuvens por ruído), a galáxia em espiral, o céu de nascer do sol, as estrelas, a névoa do Quântico, a esfera de metal com a seta neon, a esfera de Bloch e as plataformas neon.
+Pelo critério da seção 1, ficam em código os objetos que representam dados ou que se beneficiam de variação procedural: a Terra (cores e nuvens em código, sobre o contorno real dos continentes), a galáxia em espiral, o céu de nascer do sol, as estrelas, a névoa do Quântico, a esfera de metal com a seta neon, a esfera de Bloch e as plataformas neon.
 
 ### Peso no jogo
 
@@ -311,7 +325,7 @@ Pelo critério da seção 1, ficam em código os objetos que representam dados o
 | `porta-nave.glb` | 606 KB | 246 | Mesma textura do casco, embutida de novo |
 | `pelucia-girafa.glb` | 130 KB | 4.148 | Geometria; cores sem textura |
 
-Os modelos somam 3,1 MB e o áudio 3,7 MB; o jogo inteiro, com código, tem 7,0 MB. No Quest, o que custa é o número de malhas e o tamanho das texturas, não os triângulos: o modelo com mais triângulos, a girafa, é o mais leve, e a porta é uma malha pequena com uma textura grande.
+Os modelos somam 3,1 MB e o áudio 5,0 MB; o jogo inteiro, com código, tem 8,4 MB. No Quest, o que custa é o número de malhas e o tamanho das texturas, não os triângulos: o modelo com mais triângulos, a girafa, é o mais leve, e a porta é uma malha pequena com uma textura grande.
 
 A tabela também mostra onde está a próxima economia possível. A ponte e a porta carregam a mesma textura de casco, cada uma com a sua cópia. Se as duas compartilhassem um único arquivo de textura, o jogo baixaria cerca de 600 KB a menos. Como o total já é pequeno para o Quest, a duplicação ficou registrada aqui em vez de complicar a exportação.
 
@@ -339,6 +353,7 @@ Na raiz do repositório, com o Blender no PATH:
 | Porta neon, pedestal e bancada | `blender -b -P assets-fonte/scripts/modelos.py` | `.blend` e `.glb` de cada um; os `.glb` não são carregados pelo jogo |
 | Peças do circuito | `blender -b -P assets-fonte/scripts/circuit.py` | `circuit-pecas.blend` e `circuit-pecas.glb` |
 | Porta de sala | `blender -b -P assets-fonte/blender/porta-sala.py` | `porta-sala.blend` |
+| Continentes da Terra | `python assets-fonte/scripts/terra_continentes.py ne_50m_land.geojson` | `jogo/assets/textures/terra-continentes.png`, a partir do contorno do [Natural Earth](https://www.naturalearthdata.com) |
 | Mapa sonoro | `python assets-fonte/scripts/mapa_sonoro.py` | `docs/imagens/mapa-sonoro.png` |
 
 Os scripts também rodam no Blender aberto, enviados pelo MCP for Blender, e montam cada modelo numa cena nova, sem mexer no que estiver aberto.
@@ -347,8 +362,8 @@ Os scripts também rodam no Blender aberto, enviados pelo MCP for Blender, e mon
 
 | Arquivo | Uso |
 |---|---|
-| `assets/audio/trilha-signal.mp3`, `assets/audio/trilha-orbit.mp3`, `assets/audio/trilha-orbit-pattern.mp3` | Trilha: uma faixa em laço por sala (Quântico, Qubit, Circuit e Vertical Slice); a ponte fica sem música |
-| `assets/audio/superposicao.mp3`, `medicao.mp3`, `emaranhamento.mp3` | Narração dos textos fixos do Quântico (ElevenLabs) |
+| `assets/audio/trilha-menu.mp3`, `assets/audio/trilha-signal.mp3`, `assets/audio/trilha-orbit.mp3`, `assets/audio/trilha-orbit-pattern.mp3` | Trilha: uma faixa em laço para a ponte e uma por sala (Quântico, Qubit, Circuit e Vertical Slice) |
+| `assets/audio/superposicao.mp3`, `medicao.mp3`, `emaranhamento.mp3`, `circuito.mp3` | Narração dos textos fixos do Quântico e do Circuit (ElevenLabs) |
 | `assets/audio/porta.mp3` | Porta da nave abrindo, posicional (sai da própria porta) |
 | `assets/audio/bipe.mp3` | Bipe de interface ao clicar em um botão |
 

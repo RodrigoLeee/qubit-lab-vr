@@ -48,7 +48,7 @@
       for (let i = 0; i < largura; i++) {
         const lon = 2 * Math.PI * (i / largura);
         const x = Math.cos(lat) * Math.cos(lon), y = Math.sin(lat), z = Math.cos(lat) * Math.sin(lon);
-        const [r, g, b, a] = cor(x, y, z, lat);
+        const [r, g, b, a] = cor(x, y, z, lat, i, j);
         const k = (j * largura + i) * 4;
         img.data[k] = r;
         img.data[k + 1] = g;
@@ -63,25 +63,67 @@
   }
 
   // ---------- Terra ----------
+  // Os continentes são os reais: vêm de terra-continentes.png, gerado a partir do contorno
+  // do Natural Earth por assets-fonte/scripts/terra_continentes.py (vermelho = terra,
+  // verde = mar perto da costa). As cores são pintadas aqui: deserto nas faixas de latitude
+  // dos desertos, verde nos trópicos, tons frios perto dos polos, gelo na Antártida, na
+  // Groenlândia e no Ártico, e mar raso em volta das costas. O ruído só varia os tons.
+  const versao = document.currentScript ? new URL(document.currentScript.src).search : '';
+  const OCEANO = [10, 50, 130];
+  const RASO = [40, 120, 190];
+  const GELO = [235, 242, 250];
+  let texturaTerra = null; // promessa: a Terra da janela e a da galeria usam a mesma textura
+
+  function carregarTexturaTerra() {
+    if (texturaTerra) return texturaTerra;
+    texturaTerra = new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const W = img.width, H = img.height;
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        const mapa = ctx.getImageData(0, 0, W, H).data;
+        const ruido = criarRuido(7);
+        const mistura = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+        resolve(pintar(W, H, (x, y, z, lat, i, j) => {
+          const k = (j * W + i) * 4;
+          const terra = mapa[k] / 255, perto = mapa[k + 1] / 255;
+          const latG = lat * 180 / Math.PI, lon = -180 + 360 * (i + 0.5) / W;
+          const n = ruido(x * 6 + 3, y * 6, z * 6, 3);
+          let mar = mistura(OCEANO, RASO, perto * perto);
+          if (Math.abs(latG) > 76 + 6 * n) mar = GELO; // gelo do mar no Ártico e em volta da Antártida
+          if (terra <= 0) return [...mar, 255];
+          const a = Math.abs(latG);
+          let chao;
+          const groenlandia = latG > 59 && lon > -75 && lon < -10;
+          if (latG < -60 || groenlandia || a > 72 + 6 * n) chao = GELO;
+          else {
+            const t = n; // 0..1, só para variar o tom
+            const verde = [58 - 10 * t, 112 - 25 * t, 52];
+            const seco = [150 - 30 * t, 128 - 20 * t, 78];
+            const frio = [78 - 10 * t, 96 - 15 * t, 66];
+            // desertos entre 15° e 35° de latitude, mais fortes no meio da faixa
+            const deserto = Math.max(0, 1 - Math.abs(a - 25) / 11) * 1.4 + (n - 0.5) * 0.8;
+            chao = a > 52 ? mistura(verde, frio, Math.min(1, (a - 52) / 12)) : mistura(verde, seco, Math.max(0, Math.min(1, deserto)));
+          }
+          return [...mistura(mar, chao, terra), 255];
+        }));
+      };
+      img.onerror = () => resolve(null);
+      img.src = `assets/textures/terra-continentes.png${versao}`;
+    });
+    return texturaTerra;
+  }
+
   AFRAME.registerComponent('terra', {
     schema: { raio: { default: 35 } },
 
     init: function () {
       const R = this.data.raio;
-      const continentes = criarRuido(7);
       const nuvens = criarRuido(31);
-      const mapa = pintar(1024, 512, (x, y, z, lat) => {
-        const n = continentes(x * 1.8 + 5, y * 1.8, z * 1.8, 5);
-        const gelo = Math.abs(lat) > 1.2 + 0.15 * continentes(x * 4, y * 4, z * 4, 2);
-        if (gelo) return [235, 242, 250, 255];
-        if (n > 0.56) {
-          const seco = continentes(x * 6, y * 6 + 9, z * 6, 3) > 0.55 || Math.abs(lat) < 0.35;
-          const t = Math.min(1, (n - 0.56) * 6);
-          return seco ? [150 - 30 * t, 128 - 20 * t, 78, 255] : [58 - 10 * t, 112 - 25 * t, 52, 255];
-        }
-        const raso = Math.max(0, (n - 0.48) / 0.08);
-        return [10 + 30 * raso, 50 + 70 * raso, 130 + 60 * raso, 255];
-      });
       const mapaNuvens = pintar(512, 256, (x, y, z) => {
         const n = nuvens(x * 3 + 2, y * 3, z * 3, 5);
         const a = Math.max(0, Math.min(1, (n - 0.5) * 4));
@@ -91,8 +133,15 @@
       const grupo = new THREE.Group();
       this.planeta = new THREE.Mesh(
         new THREE.SphereGeometry(R, 64, 32),
-        new THREE.MeshLambertMaterial({ map: mapa, fog: false })
+        new THREE.MeshLambertMaterial({ color: new THREE.Color().setRGB(...OCEANO.map((v) => v / 255), THREE.SRGBColorSpace), fog: false })
       );
+      // até a textura chegar, o planeta é só oceano
+      carregarTexturaTerra().then((mapa) => {
+        if (!mapa) return;
+        this.planeta.material.map = mapa;
+        this.planeta.material.color.set('#ffffff');
+        this.planeta.material.needsUpdate = true;
+      });
       this.nuvens = new THREE.Mesh(
         new THREE.SphereGeometry(R * 1.015, 64, 32),
         new THREE.MeshLambertMaterial({ map: mapaNuvens, transparent: true, depthWrite: false, fog: false })

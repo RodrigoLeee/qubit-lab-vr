@@ -23,7 +23,7 @@ O jogo começa numa nave espacial em forma de L. No corredor ficam as portas das
 | 4 | **Assets** | Galeria com todos os assets do jogo, cada um girando sobre um pedestal | Funcional |
 | 5 | **Vertical Slice** | Museu com três exposições separadas: o emaranhamento das girafas, o qubit e o circuito | Funcional |
 
-Cada sala tem a sua música em laço, que entra quando a porta abre, o narrador lê cada fenômeno do Quântico e as portas soam de onde estão.
+A ponte e cada sala têm a sua música em laço, e a da sala entra quando a porta abre. O narrador lê cada fenômeno do Quântico e o texto do Circuit, e as portas soam de onde estão.
 
 **Por que VR?** Em 2D, faria mais sentido criar diagramas e simuladores voltados a cálculo. Aqui o objetivo é o **aprendizado imersivo**: estar "dentro" da escala atômica permite sentir os conceitos (estados, rotações, correlações) em vez de só calculá-los.
 
@@ -158,6 +158,13 @@ Acesse https://localhost:8443. Para abrir no headset pela rede local, siga a se�
 - [Caddy](https://caddyserver.com) e Docker para servir com HTTPS
 
 ## Histórico de lançamentos
+
+* 0.7.3 - 18/12/2026
+    * Narração na sala Circuit, com a mesma voz do Quântico, como pediu o teste cruzado
+    * Música própria na ponte da nave, que dá lugar à música da sala quando uma porta abre
+
+* 0.7.2 - 17/12/2026
+    * Terra com os continentes reais, a partir do contorno do Natural Earth, na janela da nave e na galeria
 
 * 0.7.1 - 17/12/2026
     * Girafa segurada pelo controle mais à frente da mão, como pediu o teste cruzado

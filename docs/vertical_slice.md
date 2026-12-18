@@ -85,7 +85,7 @@ O trecho dura de três a cinco minutos e segue este percurso:
 - **A sala Qubit original:** a fatia usa uma cópia do qubit, sem a barra lateral que acompanha o jogador.
 - **O som do circuito:** o fluxo do Rodar ainda não tem som próprio, só o bipe de interface.
 - **A sala Assets:** a galeria é vitrine, sem o loop central.
-- **A narração:** o narrador só fala no Quântico; no museu, o texto do emaranhamento é lido no painel.
+- **A narração:** o narrador só fala no Quântico e na sala Circuit; no museu, o texto do emaranhamento é lido no painel.
 - **A trilha específica do museu e os sons dos objetos:** os 11 sons desenhados no inventário e não implementados continuam fora.
 
 ### A tabela de pontos de interação
@@ -175,6 +175,9 @@ As duas recomendações do teste 1 entraram no jogo em 17/12/2026:
 - **Girafa longe da mão:** segurada pelo controle, a girafa fica 45 cm à frente dele, e não mais 14 cm. Ela continua seguindo o giro do pulso, mas deixa de cobrir a vista. A superposição, no Quântico, usa a mesma girafa e ganhou a mesma distância. Na pinça das mãos, a girafa continua presa entre os dedos.
 - **Peças ao alcance no museu:** a barra de peças da exposição do circuito acompanha o jogador enquanto ele está a menos de 2 metros do centro da exposição, como na sala Circuit. Quando ele se afasta para outra exposição, a barra desliza de volta para o lado do painel, para não seguir o jogador pelo museu inteiro.
 
-Na mesma versão, a sala Circuit ganhou um painel de texto à esquerda do montador, como os painéis do Quântico, com a mesma moldura e um texto do mesmo tamanho (54 palavras): o que é um circuito quântico, o que fazem as portas X e H, o Controle ligado por cabo e a medição. É o texto que a narração do Circuit, pedida no teste 3, vai ler.
+Na mesma versão, a sala Circuit ganhou um painel de texto à esquerda do montador, como os painéis do Quântico, com a mesma moldura e um texto do mesmo tamanho (54 palavras): o que é um circuito quântico, o que fazem as portas X e H, o Controle ligado por cabo e a medição. Em 18/12/2026 entraram as recomendações dos testes 3 e 4:
 
-As outras quatro recomendações ainda não entraram no jogo e são o ponto de partida da próxima versão da fatia.
+- **Narração no Circuit:** ao entrar na sala, o narrador lê o texto do painel, com a mesma voz do Quântico, e a música baixa durante a fala.
+- **Música na ponte:** a nave ganhou a faixa *Cosmic Lounge Screen*, uma bossa nova calma de piano elétrico, marimba e sinos, original e no clima das telas de menu de console. Ela toca na ponte e dá lugar à música da sala quando uma porta abre.
+
+As recomendações 3 (sem número na porta Assets) e 4 (vertigem nos céus de universo) ainda não entraram no jogo.
