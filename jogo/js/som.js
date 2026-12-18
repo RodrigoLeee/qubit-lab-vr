@@ -1,9 +1,9 @@
-// Som do jogo: uma música em laço para cada sala principal e narração de cada
-// fenômeno do Quântico (textos fixos gravados no ElevenLabs).
+// Som do jogo: uma música em laço para cada sala principal, narração de cada
+// fenômeno do Quântico e da sala Circuit (textos fixos gravados no ElevenLabs).
 //
-// A ponte (menu) fica sem música. Ao chegar perto de uma porta, quando a folha começa
-// a abrir, a música da sala de destino entra; se a pessoa se afasta e a porta fecha,
-// ela sai. As trocas são em crossfade.
+// A ponte (menu) tem a sua própria música. Ao chegar perto de uma porta, quando a folha
+// começa a abrir, a música da sala de destino entra no lugar dela; se a pessoa se afasta
+// e a porta fecha, a da ponte volta. As trocas são em crossfade.
 //
 // O navegador só toca áudio depois de um gesto da pessoa (clique, tecla ou entrar no VR),
 // então a música começa no primeiro gesto. Durante a narração ela baixa (ducking).
@@ -14,6 +14,7 @@
 
   // Sala -> faixa. O Vertical Slice repete a do Circuit.
   const MUSICAS = {
+    menu: 'trilha-menu',
     quantico: 'trilha-signal',
     qubit: 'trilha-orbit',
     circuit: 'trilha-orbit-pattern',
@@ -22,7 +23,7 @@
   const FADE = 1.2; // segundos do crossfade
   const VOLUME_TRILHA = 0.35;
   const VOLUME_TRILHA_NARRACAO = 0.1;
-  const NARRACOES = ['superposicao', 'medicao', 'emaranhamento'];
+  const NARRACOES = ['superposicao', 'medicao', 'emaranhamento', 'circuito'];
 
   AFRAME.registerComponent('som', {
     init: function () {
@@ -75,9 +76,12 @@
         if (acao.startsWith('foco:')) this.narrar(acao.slice(5));
       });
 
-      // Entrar no Quântico narra o fenômeno em foco; sair dele cala o narrador.
+      // Entrar no Quântico narra o fenômeno em foco e entrar no Circuit narra o texto
+      // do painel; sair da sala cala o narrador.
       this.el.addEventListener('mapa-mudou', (e) => {
-        if (e.detail.nome === 'quantico') {
+        if (e.detail.nome === 'circuit') {
+          this.narrar('circuito');
+        } else if (e.detail.nome === 'quantico') {
           const foco = document.querySelector('[foco-fenomenos]');
           const atual = foco && foco.components['foco-fenomenos'] && foco.components['foco-fenomenos'].atual;
           if (atual) this.narrar(atual);
@@ -88,7 +92,7 @@
     },
 
     // A música que deve tocar agora (null = silêncio). Numa sala, a dela; na ponte, a da
-    // porta aberta mais próxima. É decidida a cada quadro pelo estado atual, e não por
+    // porta aberta mais próxima, ou a da própria ponte se nenhuma estiver aberta. É decidida a cada quadro pelo estado atual, e não por
     // avisos de abrir e fechar, para nenhuma música ficar presa depois que a pessoa sai.
     musicaDaVez: function () {
       const mapas = this.el.components.mapas;
@@ -104,7 +108,7 @@
         if (d < menor) { menor = d; melhor = porta; }
       });
       this.portaDaVez = melhor;
-      return melhor ? MUSICAS[melhor.data.destino] || null : null;
+      return melhor ? MUSICAS[melhor.data.destino] || MUSICAS.menu : MUSICAS.menu;
     },
 
     // Troca a música (null = silêncio). A nova começa do início; o volume vai no tick.
