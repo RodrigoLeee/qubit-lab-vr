@@ -85,7 +85,7 @@ O trecho dura de três a cinco minutos e segue este percurso:
 - **A sala Qubit original:** a fatia usa uma cópia do qubit, sem a barra lateral que acompanha o jogador.
 - **O som do circuito:** o fluxo do Rodar ainda não tem som próprio, só o bipe de interface.
 - **A sala Assets:** a galeria é vitrine, sem o loop central.
-- **A narração:** o narrador só fala no Quântico e na sala Circuit; no museu, o texto do emaranhamento é lido no painel.
+- **A narração:** o narrador só fala nas salas Quântico, Qubit e Circuit; no museu, o texto do emaranhamento é lido no painel.
 - **A trilha específica do museu e os sons dos objetos:** os 11 sons desenhados no inventário e não implementados continuam fora.
 
 ### A tabela de pontos de interação

@@ -185,6 +185,10 @@
              Modelado com raio 0,27 m e ampliado 1,78× (0,27 × 1,78 ≈ 0,48 m de raio). -->
         <a-entity id="qubit" qubit="raio: 0.27; theta: 0; phi: 0" position="0 1.49 0" scale="1.78 1.78 1.78"></a-entity>
 
+        <!-- Painel da esquerda: o que é um qubit, como os textos do Quântico e do Circuit -->
+        <a-entity id="painel-texto-qubit" painel-texto="largura: 1.9; altura: 1.4; tamanhoTexto: 48; cor: #ff2bd6" texto-qubit
+                  position="-2.1 1.5 0.5" rotation="0 40 0"></a-entity>
+
         <!-- Barra da direita (acompanha o jogador): o que muda ao girar o qubit -->
         <a-entity seguir-camera="x: 1.15; y: 1.3; z: -1.05" rotation="0 -45 0">
           <a-entity botao-neon="texto: QUBIT; subtexto: Gire a seta e veja o que muda; largura: 0.62; altura: 0.24; tamanhoTexto: 0.42; cor: #ff2bd6"

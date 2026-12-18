@@ -325,7 +325,7 @@ Pelo critério da seção 1, ficam em código os objetos que representam dados o
 | `porta-nave.glb` | 606 KB | 246 | Mesma textura do casco, embutida de novo |
 | `pelucia-girafa.glb` | 130 KB | 4.148 | Geometria; cores sem textura |
 
-Os modelos somam 3,1 MB e o áudio 5,0 MB; o jogo inteiro, com código, tem 8,4 MB. No Quest, o que custa é o número de malhas e o tamanho das texturas, não os triângulos: o modelo com mais triângulos, a girafa, é o mais leve, e a porta é uma malha pequena com uma textura grande.
+Os modelos somam 3,1 MB e o áudio 5,3 MB; o jogo inteiro, com código, tem 8,7 MB. No Quest, o que custa é o número de malhas e o tamanho das texturas, não os triângulos: o modelo com mais triângulos, a girafa, é o mais leve, e a porta é uma malha pequena com uma textura grande.
 
 A tabela também mostra onde está a próxima economia possível. A ponte e a porta carregam a mesma textura de casco, cada uma com a sua cópia. Se as duas compartilhassem um único arquivo de textura, o jogo baixaria cerca de 600 KB a menos. Como o total já é pequeno para o Quest, a duplicação ficou registrada aqui em vez de complicar a exportação.
 
@@ -363,7 +363,7 @@ Os scripts também rodam no Blender aberto, enviados pelo MCP for Blender, e mon
 | Arquivo | Uso |
 |---|---|
 | `assets/audio/trilha-menu.mp3`, `assets/audio/trilha-signal.mp3`, `assets/audio/trilha-orbit.mp3`, `assets/audio/trilha-orbit-pattern.mp3` | Trilha: uma faixa em laço para a ponte e uma por sala (Quântico, Qubit, Circuit e Vertical Slice) |
-| `assets/audio/superposicao.mp3`, `medicao.mp3`, `emaranhamento.mp3`, `circuito.mp3` | Narração dos textos fixos do Quântico e do Circuit (ElevenLabs) |
+| `assets/audio/superposicao.mp3`, `medicao.mp3`, `emaranhamento.mp3`, `qubit.mp3`, `circuito.mp3` | Narração dos textos fixos do Quântico, do Qubit e do Circuit (ElevenLabs) |
 | `assets/audio/porta.mp3` | Porta da nave abrindo, posicional (sai da própria porta) |
 | `assets/audio/bipe.mp3` | Bipe de interface ao clicar em um botão |
 
