@@ -199,7 +199,7 @@ Desde 16/12/2026 a nave tem a forma de um L, com 4 metros de largura:
 
 - **Corredor das fases:** 11 metros, com as portas do Quântico, do Qubit e do Circuit, na ordem do aprendizado. O jogador começa numa ponta, e a janela fica ao fundo. As portas ficam alternadas nas duas paredes, com 2,3 metros entre uma e outra, para que só uma abra de cada vez quando se anda pelo meio.
 - **Dobra do L:** 4 por 4 metros, com duas paredes de vidro do chão ao teto, na frente e na esquerda. Pela janela se vê a Terra, e é ela que dá escala ao lugar: o jogador está no espaço, olhando para casa. A dobra não tem painéis de luz no teto, para a vista se destacar.
-- **Ala da direita:** 7 metros, com as portas de Assets e Vertical Slice, que não fazem parte da sequência das fases. No fim dela há uma porta fechada com a placa "Em breve", o lugar da próxima sala.
+- **Ala da direita:** 7 metros, com as portas de Assets e Vertical Slice, que não fazem parte da sequência das fases. Ela termina numa parede fechada.
 
 As paredes, o teto e o piso usam a textura `casco-paineis.png`, criada para a nave. Ela imita as chapas de um casco: um padrão de tijolos grandes forma os painéis, um segundo padrão de tijolos menores forma as subdivisões, e um ruído leve dá o desgaste. Tudo foi assado com o Cycles numa imagem de 1024 pixels. O modelo inteiro tem só 1.056 triângulos, porque uma sala é feita de superfícies grandes e planas; o detalhe está na textura e na luz, não na geometria.
 
