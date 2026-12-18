@@ -4,7 +4,7 @@ Usa as funções de modelos.py (materiais, extrudar, barra, contorno, exportar).
 e luz branca, sem neon. No Blender o jogador entra olhando para +Y (-Z no glTF):
   - corredor das fases (4 x 11 m): portas do Quântico, do Qubit e do Circuit;
   - dobra do L (4 x 4 m): vidro do chão ao teto na frente e na esquerda, de onde se vê a Terra;
-  - ala à direita (7 x 4 m): portas de Assets e Vertical Slice e o lugar de uma porta futura.
+  - ala à direita (7 x 4 m): portas de Assets e Vertical Slice.
 As portas (porta_nave, neste script) são colocadas pelo jogo nas paredes (index.html).
 
 Uso:
@@ -122,7 +122,7 @@ def nave():
         caixa((0.06, comp, 0.12), (s * (L - 0.03), meio, 0.06), estrutura)
     caixa((2 * L + 0.4, 0.2, HT + 0.2), (0, Y0 - 0.1, (HT + 0.2) / 2), casco, uv=2.0)
 
-    # ala da direita: o mesmo perfil, girado, e a parede do fim (lugar da porta futura)
+    # ala da direita: o mesmo perfil, girado, e a parede do fim
     comp, meio = X1 - L, (L + X1) / 2
     caixa((comp - 0.2, 0.2, H), (meio + 0.1, YD - 0.1, H / 2), casco, uv=2.0)
     caixa((comp, 0.2, H), (meio, Y1 + 0.1, H / 2), casco, uv=2.0)

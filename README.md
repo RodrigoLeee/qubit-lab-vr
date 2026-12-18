@@ -13,7 +13,7 @@
 
 O **Qubit Lab VR** é uma experiência em **realidade virtual** para aprender computação quântica por imersão. Em vez de fórmulas e diagramas numa tela, o usuário entra em salas neon, vê os fenômenos quânticos acontecendo ao seu redor e interage com qubits usando os controles do Meta Quest 3, ou o mouse no navegador do computador.
 
-O jogo começa numa nave espacial em forma de L. No corredor ficam as portas das três fases (Quântico, Qubit e Circuit); na dobra, uma janela de vidro do chão ao teto mostra a Terra; e a ala à direita leva a Assets e Vertical Slice, com uma porta reservada para a próxima sala. Cada porta abre quando o jogador chega perto e mostra pelo vão o mapa de destino:
+O jogo começa numa nave espacial em forma de L. No corredor ficam as portas das três fases (Quântico, Qubit e Circuit); na dobra, uma janela de vidro do chão ao teto mostra a Terra; e a ala à direita leva a Assets e Vertical Slice. Cada porta abre quando o jogador chega perto e mostra pelo vão o mapa de destino:
 
 | Porta | Sala | Objetivo | Status |
 |---|---|---|---|
@@ -158,6 +158,9 @@ Acesse https://localhost:8443. Para abrir no headset pela rede local, siga a se�
 - [Caddy](https://caddyserver.com) e Docker para servir com HTTPS
 
 ## Histórico de lançamentos
+
+* 0.7.5 - 18/12/2026
+    * Porta reservada "Em breve" retirada do fim da ala da nave
 
 * 0.7.4 - 18/12/2026
     * Painel de texto e narração na sala Qubit, como no Quântico e no Circuit
