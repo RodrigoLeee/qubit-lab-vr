@@ -1,5 +1,5 @@
 // Som do jogo: uma música em laço para cada sala principal, narração de cada
-// fenômeno do Quântico e da sala Circuit (textos fixos gravados no ElevenLabs).
+// fenômeno do Quântico e das salas Qubit e Circuit (textos fixos gravados no ElevenLabs).
 //
 // A ponte (menu) tem a sua própria música. Ao chegar perto de uma porta, quando a folha
 // começa a abrir, a música da sala de destino entra no lugar dela; se a pessoa se afasta
@@ -23,7 +23,9 @@
   const FADE = 1.2; // segundos do crossfade
   const VOLUME_TRILHA = 0.35;
   const VOLUME_TRILHA_NARRACAO = 0.1;
-  const NARRACOES = ['superposicao', 'medicao', 'emaranhamento', 'circuito'];
+  const NARRACOES = ['superposicao', 'medicao', 'emaranhamento', 'qubit', 'circuito'];
+  // Salas com um texto só: a narração toca ao entrar.
+  const NARRACAO_DA_SALA = { qubit: 'qubit', circuit: 'circuito' };
 
   AFRAME.registerComponent('som', {
     init: function () {
@@ -76,11 +78,11 @@
         if (acao.startsWith('foco:')) this.narrar(acao.slice(5));
       });
 
-      // Entrar no Quântico narra o fenômeno em foco e entrar no Circuit narra o texto
-      // do painel; sair da sala cala o narrador.
+      // Entrar no Quântico narra o fenômeno em foco e entrar no Qubit ou no Circuit
+      // narra o texto do painel; sair da sala cala o narrador.
       this.el.addEventListener('mapa-mudou', (e) => {
-        if (e.detail.nome === 'circuit') {
-          this.narrar('circuito');
+        if (NARRACAO_DA_SALA[e.detail.nome]) {
+          this.narrar(NARRACAO_DA_SALA[e.detail.nome]);
         } else if (e.detail.nome === 'quantico') {
           const foco = document.querySelector('[foco-fenomenos]');
           const atual = foco && foco.components['foco-fenomenos'] && foco.components['foco-fenomenos'].atual;

@@ -81,6 +81,10 @@ A sala Circuit segue a mesma regra: ao entrar, o narrador lê o texto do painel 
 
 > **Circuito quântico.** Um circuito quântico é uma receita para qubits. Cada fio é um qubit que começa em 0, e cada porta muda o estado dele: a X troca 0 por 1, e a H cria uma superposição. Ligada por cabo, a porta Controle decide se o Alvo muda. No fim, a medição mostra o resultado.
 
+O Qubit completa o conjunto: ao entrar na sala, o narrador lê o painel à esquerda da esfera, de 56 palavras, do mesmo jeito:
+
+> **O qubit.** Um bit comum vale 0 ou 1. Um qubit pode ser uma mistura dos dois, e a seta na esfera mostra qual é essa mistura. No polo de cima, ele é 0; no de baixo, é 1. No equador, a chance é igual para os dois. Quanto mais perto de um polo, maior a chance dele.
+
 Escrever o texto uma vez e usá-lo no painel e na voz tem uma vantagem prática: quem lê e quem escuta recebem exatamente o mesmo conteúdo, e sempre que o texto muda a fala é gerada de novo a partir dele.
 
 O inventário prevê para o Quântico um ambiente próprio de drone grave (6), que dá mistério à névoa. Os outros sons da sala acompanham os jogos de cada fenômeno e ainda não estão no jogo. A girafa de borracha faz o som de borracha apertada quando é pega ou solta (7), um foley que confirma o material e torna o objeto plausível. Na superposição, quando o jogador aposta e a girafa aparece em um dos três lugares, um estalo curto nasce exatamente ali (8), e o corpo se vira para o lugar escolhido pela medição antes de ver a girafa. Na medição, pegar a esfera de metal corta a trilha por meio segundo (9): é o silêncio antes do resultado, que dá peso ao instante em que a chance vira um fato. Em seguida, a seta trava em ↑ ou ↓ e a esfera toca um tom agudo ou grave (10), e o resultado é ouvido antes de ser lido. No emaranhamento, cada girafa emite o mesmo tom contínuo (11), que vem das duas direções mesmo quando as girafas estão afastadas, uma em cada mão; depois de medir, os tons ficam opostos, um agudo e um grave, como os resultados. Se o jogador afasta as girafas mais de 3 metros, uma pulsação interna começa a tocar (12). É o único som metadiegético do inventário: ele não vem do mundo nem de um narrador, ele representa a tensão de quem está esticando a ligação entre as duas.
@@ -107,7 +111,7 @@ Camada: voz (VO), efeito (FX) ou trilha. Regime: diegético (no mundo da cena), 
 | 2 | Porta abrindo | FX (laser curto que some) | Diegético | Jogador a menos de 2 m de uma porta, ou clicar nela | Posicional na porta; binaural no Quest | **Narrativa:** anuncia a passagem. Vindo de um lado, faz o corpo se virar para a porta que abriu. |
 | 3 | Sala de destino pelo vão | Trilha e FX da sala de destino | Diegético | Porta aberta; o volume cresce ao se aproximar | Posicional no vão da porta; binaural no Quest | **Narrativa:** a sala é ouvida antes de ser vista, como o trovão do exemplo da aula. Liga as salas em um único lugar. |
 | 4 | Bipe de interface | FX (laser curto, variação mais aguda) | Não diegético | Clicar em qualquer botão | Estéreo, junto com a vibração do controle | **Ambiental:** confirma a ação sem tirar os olhos do conteúdo. |
-| 5 | Narração dos fenômenos e do Circuit | VO (narrador, gerada no ElevenLabs) | Não diegético | Entrar no Quântico ou no Circuit, ou escolher um fenômeno na barra lateral | Estéreo, preso à cabeça | **Narrativa:** entrega a teoria sem exigir leitura. É o texto fixo do painel, uma voz de fora do mundo, como um guia. |
+| 5 | Narração dos fenômenos, do Qubit e do Circuit | VO (narrador, gerada no ElevenLabs) | Não diegético | Entrar no Quântico, no Qubit ou no Circuit, ou escolher um fenômeno na barra lateral | Estéreo, preso à cabeça | **Narrativa:** entrega a teoria sem exigir leitura. É o texto fixo do painel, uma voz de fora do mundo, como um guia. |
 | 6 | Ambiente da sala com névoa | Trilha (drone grave) | Não diegético | Entrar no Quântico; toca em laço | Estéreo, preso à cabeça | **Ambiental:** cria mistério e foco. Baixa durante a narração para a voz ficar clara. |
 | 7 | Girafa de borracha | FX (foley: apertar borracha) | Diegético | Pegar ou soltar uma girafa | Posicional na girafa; binaural no Quest | **Ambiental:** dá matéria ao objeto. O som confirma que a girafa é de borracha e torna o mundo plausível. |
 | 8 | Colapso da superposição | FX (sintetizado, um estalo curto) | Diegético | Medir, ao apostar em uma girafa | Posicional onde a girafa aparece; binaural no Quest | **Narrativa:** o som nasce no lugar escolhido pela medição, e o corpo se vira para lá antes de ver. |
@@ -129,7 +133,7 @@ Quatro das quinze linhas já tocam no jogo publicado, e elas cobrem as três cam
 |---|---|---|
 | 2 | Porta abrindo | `jogo/assets/audio/porta.mp3`, tocado como som posicional na porta que abre |
 | 4 | Bipe de interface | `jogo/assets/audio/bipe.mp3` |
-| 5 | Narração dos fenômenos e do Circuit | `jogo/assets/audio/superposicao.mp3`, `medicao.mp3`, `emaranhamento.mp3`, `circuito.mp3` |
+| 5 | Narração dos fenômenos, do Qubit e do Circuit | `jogo/assets/audio/superposicao.mp3`, `medicao.mp3`, `emaranhamento.mp3`, `qubit.mp3`, `circuito.mp3` |
 | 15 | Trilha do jogo | `jogo/assets/audio/trilha-menu.mp3`, `trilha-signal.mp3`, `trilha-orbit.mp3`, `trilha-orbit-pattern.mp3` |
 
 As outras onze linhas estão desenhadas com camada, regime, gatilho e formato. Todas elas entram pelo mesmo componente de som descrito na seção 7, ouvindo eventos que os objetos do jogo já emitem ou passarão a emitir; os tons do qubit, das girafas e da medição podem ser sintetizados no próprio navegador, sem arquivo de áudio.
@@ -156,7 +160,7 @@ flowchart LR
   B["botao-acao<br/>qualquer botão"] --> BI["Bipe"]
   B -- "foco:fenômeno" --> N["Narração do fenômeno"]
   M["mapa-mudou"] -- "entrou no Quântico" --> N
-  M -- "entrou no Circuit" --> N
+  M -- "entrou no Qubit ou no Circuit" --> N
   M -- "saiu da sala" --> C["Cala o narrador"]
   P["porta-abrindo<br/>porta a menos de 2 m ou clicada"] --> PO["Som da porta<br/>posicional, na própria porta"]
   A["Porta aberta<br/>mais próxima"] -- "música da sala de destino" --> T
@@ -216,11 +220,12 @@ A implementação do som passou por alguns problemas, e cada um deixou uma regra
 | `superposicao.mp3` | 5 | 18 s | 298 KB | Mono, 44,1 kHz | Narração gerada no ElevenLabs |
 | `medicao.mp3` | 5 | 25 s | 407 KB | Mono, 44,1 kHz | Narração gerada no ElevenLabs |
 | `emaranhamento.mp3` | 5 | 15 s | 255 KB | Mono, 44,1 kHz | Narração gerada no ElevenLabs |
+| `qubit.mp3` | 5 | 22 s | 353 KB | Mono, 44,1 kHz | Narração gerada no ElevenLabs |
 | `circuito.mp3` | 5 | 24 s | 389 KB | Mono, 44,1 kHz | Narração gerada no ElevenLabs |
 | `porta.mp3` | 2 | 0,7 s | 12 KB | Estéreo, 48 kHz | Laser curto, convertido de WAV |
 | `bipe.mp3` | 4 | 0,7 s | 12 KB | Estéreo, 48 kHz | Laser curto, variação mais aguda, convertido de WAV |
 
-Todos estão em `jogo/assets/audio/`, em MP3 de 128 kb/s, e somam cerca de 5 MB. As quatro narrações somam pouco mais de um minuto e vinte segundos de voz, o que combina com a ideia de textos curtos: o narrador apresenta o fenômeno e sai de cena, deixando o jogador com o objeto.
+Todos estão em `jogo/assets/audio/`, em MP3 de 128 kb/s, e somam cerca de 5,3 MB. As cinco narrações somam cerca de um minuto e quarenta e cinco segundos de voz, o que combina com a ideia de textos curtos: o narrador apresenta o fenômeno e sai de cena, deixando o jogador com o objeto.
 
 ## 8. Como testar os sons
 
@@ -230,6 +235,7 @@ Todos estão em `jogo/assets/audio/`, em MP3 de 128 kb/s, e somam cerca de 5 MB.
 | 15 | Entrar em cada sala | Quântico: *Signal*; Qubit: *In Orbit*; Circuit e Vertical Slice: *Orbit Pattern*; ponte: *Cosmic Lounge Screen*; galeria sem música | Verificado | Não testado |
 | 5 | Entrar no Quântico pela porta 1 | O narrador lê o fenômeno em foco e a trilha baixa | Verificado | Verificado |
 | 5 | Escolher outro fenômeno na barra lateral no meio de uma fala | A fala antiga para, a nova começa e a trilha continua baixa | Verificado | Verificado |
+| 5 | Entrar no Qubit pela porta 2 | O narrador lê o texto do painel e a trilha baixa | Verificado | Não testado |
 | 5 | Entrar no Circuit pela porta 3 | O narrador lê o texto do painel e a trilha baixa | Verificado | Não testado |
 | 5 | Voltar ao menu durante uma fala | O narrador para e a trilha volta ao volume normal | Verificado | Verificado |
 | 4 | Clicar em qualquer botão | Bipe curto a cada clique | Verificado | Verificado |
@@ -259,5 +265,5 @@ Todos os testes foram feitos no computador e no Meta Quest 3. No headset, o som 
   - [Freesound](https://freesound.org/): grande acervo de efeitos; filtrar pela licença *Creative Commons 0*.
   - [Kenney](https://kenney.nl/assets/category:Audio): pacotes de sons de interface e jogo em CC0.
   - [Incompetech](https://incompetech.com/music/): trilhas de Kevin MacLeod, em CC BY (exige crédito).
-- **Narração:** gerada no [ElevenLabs](https://elevenlabs.io/) a partir dos textos fixos do Quântico. Gerar a voz a partir do texto permite regravar uma fala em minutos quando o texto muda, o que seria caro com uma gravação de estúdio.
+- **Narração:** gerada no [ElevenLabs](https://elevenlabs.io/) a partir dos textos fixos do Quântico, do Qubit e do Circuit. Gerar a voz a partir do texto permite regravar uma fala em minutos quando o texto muda, o que seria caro com uma gravação de estúdio.
 - **Sons sintetizados:** os tons do qubit, das girafas e da medição podem ser gerados no próprio jogo pela Web Audio, sem arquivo. Um tom sintetizado pode mudar de altura e volume a cada quadro, acompanhando o estado, o que um arquivo gravado não faz.

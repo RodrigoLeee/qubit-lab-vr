@@ -391,6 +391,20 @@
 
   // Painel da barra da direita: o que acontece ao girar o qubit, em linguagem simples.
   // Mostra a chance de medir 0 ou 1, o estado conhecido mais próximo e o desafio.
+  // Escreve no painel-texto do mesmo elemento o texto fixo da sala, que é também o da
+  // narração (qubit.mp3): teoria geral, sem instruções, no tamanho dos textos do Quântico.
+  const TITULO_QUBIT = 'O qubit';
+  const TEXTO_QUBIT = [
+    'Um bit comum vale 0 ou 1. Um qubit pode ser uma mistura dos dois, e a seta na esfera mostra qual é essa mistura.',
+    'No polo de cima, ele é 0; no de baixo, é 1. No equador, a chance é igual para os dois. Quanto mais perto de um polo, maior a chance dele.'
+  ];
+  AFRAME.registerComponent('texto-qubit', {
+    dependencies: ['painel-texto'],
+    init: function () {
+      this.el.components['painel-texto'].mostrar(true, TITULO_QUBIT, TEXTO_QUBIT);
+    }
+  });
+
   AFRAME.registerComponent('painel-qubit', {
     schema: {
       qubit: { type: 'selector' },
