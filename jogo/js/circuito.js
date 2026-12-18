@@ -31,7 +31,7 @@
   const Y_RODAR = 0.58;                         // botão Rodar, na faixa livre abaixo dos fios
   const DURACAO = 2800;                         // ms do fluxo do começo ao fim do fio
   const LUZ = 0x9ffcff;                         // cor do fluxo: ciano claro, contrasta com o fio amarelo
-  // Texto fixo do painel da esquerda (também servirá à narração): teoria geral, sem instruções,
+  // Texto fixo do painel da esquerda (é também o da narração): teoria geral, sem instruções,
   // do mesmo tamanho dos textos do Quântico.
   const TITULO_CIRCUITO = 'Circuito quântico';
   const TEXTO_CIRCUITO = [
@@ -49,6 +49,42 @@
     'porta-s': [[1, 0], [0, 0], [0, 0], [0, 1]],
     'porta-t': [[1, 0], [0, 0], [0, 0], [R, R]]
   };
+  // ---------- Código Qiskit ----------
+  const TITULO_CODIGO = 'Código em Qiskit';
+  const LETRA = {
+    'porta-h': 'h', 'porta-x': 'x', 'cnot-alvo': 'x', 'porta-y': 'y',
+    'porta-z': 'z', 'porta-s': 's', 'porta-t': 't'
+  };
+
+  // Linhas de Python que montam no Qiskit o mesmo circuito do painel. Recebe a lista de
+  // operacoes(), a mesma que o botão Rodar simula. Os qubits 0, 1 e 2 são os fios de cima para baixo.
+  function codigoQiskit(ops) {
+    const classes = new Set();
+    let pi = false;
+    const linhas = ops.map(({ nome, q, controles }) => {
+      if (nome === 'porta-medicao') return `qc.measure(${q}, ${q})`;
+      const g = LETRA[nome];
+      const c = controles.slice().sort();
+      if (!c.length) return `qc.${g}(${q})`;
+      if (c.length === 1) {
+        if (g !== 't') return `qc.c${g}(${c[0]}, ${q})`;
+        pi = true;                              // o Qiskit não tem ct: é uma fase controlada de pi/4
+        return `qc.cp(pi / 4, ${c[0]}, ${q})`;
+      }
+      if (g === 'x' || g === 'z') return `qc.cc${g}(${c.join(', ')}, ${q})`;
+      const classe = `${g.toUpperCase()}Gate`;
+      classes.add(classe);
+      return `qc.append(${classe}().control(${c.length}), [${c.join(', ')}, ${q}])`;
+    });
+    const mede = ops.some((o) => o.nome === 'porta-medicao');
+    const codigo = [];
+    if (pi) codigo.push('from math import pi');
+    codigo.push('from qiskit import QuantumCircuit');
+    if (classes.size) codigo.push(`from qiskit.circuit.library import ${Array.from(classes).sort().join(', ')}`);
+    codigo.push('', `qc = QuantumCircuit(${FIOS.length}${mede ? `, ${FIOS.length}` : ''})`);
+    return codigo.concat(linhas.length ? linhas : ['# cada peça no painel vira uma linha aqui']);
+  }
+
   const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
   const soma = (a, b) => [a[0] + b[0], a[1] + b[1]];
   const norma2 = (a) => a[0] * a[0] + a[1] * a[1];
@@ -93,6 +129,7 @@
 
     init: function () {
       const painelEl = this.data.painel;
+      this.vendoCodigo = false;   // o painel da esquerda alterna entre a explicação e o código
       if (painelEl) {
         const painel = painelEl.components['painel-texto'];
         if (painel) painel.mostrar(true, TITULO_CIRCUITO, TEXTO_CIRCUITO);
@@ -118,7 +155,7 @@
         this.montarPaleta();
       });
 
-      QL.fenomenos.ouvirAcoes(this, this.data.prefixo, { limpar: this.limpar, rodar: this.rodar });
+      QL.fenomenos.ouvirAcoes(this, this.data.prefixo, { limpar: this.limpar, rodar: this.rodar, codigo: this.alternarCodigo });
     },
 
     // Cópia de uma peça do .glb, com o pivô na origem.
@@ -459,9 +496,9 @@
       return e ? e.peca : null;
     },
 
-    // Percorre o circuito coluna a coluna e devolve o resultado de cada fio.
-    simular: function () {
-      const estado = Array.from({ length: 8 }, (_, i) => (i === 0 ? [1, 0] : [0, 0]));
+    // As portas e medições do painel em ordem (coluna a coluna, de cima para baixo), cada uma
+    // com os fios que a controlam. É a base da simulação e do código em Qiskit.
+    operacoes: function () {
       // controles de cada porta: Controle ligado por cabo a uma porta de outro fio
       const controles = new Map();
       const ligar = (alvo, q) => {
@@ -483,18 +520,47 @@
           if (o.col === e.col && o.q !== e.q && o.peca && o.peca.nomePeca === 'cnot-controle') ligar(e.peca, o.q);
         });
       });
-      const medidos = [];
+      const ops = [];
       COLUNAS.forEach((_, col) => {
         FIOS.forEach((_, q) => {
           const p = this.pecaEm(q, col);
-          if (!p) return;
-          if (PORTAS[p.nomePeca]) aplicar(estado, PORTAS[p.nomePeca], q, Array.from(controles.get(p) || []));
-          else if (p.nomePeca === 'porta-medicao') medidos[q] = medir(estado, q);
+          if (!p || !(PORTAS[p.nomePeca] || p.nomePeca === 'porta-medicao')) return;
+          ops.push({ nome: p.nomePeca, q, controles: Array.from(controles.get(p) || []) });
         });
+      });
+      return ops;
+    },
+
+    // Percorre o circuito e devolve o resultado de cada fio.
+    simular: function () {
+      const estado = Array.from({ length: 8 }, (_, i) => (i === 0 ? [1, 0] : [0, 0]));
+      const medidos = [];
+      this.operacoes().forEach(({ nome, q, controles }) => {
+        if (nome === 'porta-medicao') medidos[q] = medir(estado, q);
+        else aplicar(estado, PORTAS[nome], q, controles);
       });
       return FIOS.map((_, q) => (medidos[q] !== undefined
         ? { medido: medidos[q] }
         : { p1: chance1(estado, q) }));
+    },
+
+    // ---------- Código Qiskit no painel da esquerda ----------
+    alternarCodigo: function () {
+      const painel = this.data.painel && this.data.painel.components['painel-texto'];
+      if (!painel) return;
+      this.vendoCodigo = !this.vendoCodigo;
+      this.codigo = null;
+      if (this.vendoCodigo) this.atualizarCodigo(painel);
+      else painel.mostrar(true, TITULO_CIRCUITO, TEXTO_CIRCUITO);
+    },
+
+    // Redesenha o painel só quando o circuito muda.
+    atualizarCodigo: function (painel) {
+      const linhas = codigoQiskit(this.operacoes());
+      const codigo = linhas.join('\n');
+      if (codigo === this.codigo) return;
+      this.codigo = codigo;
+      painel.escreverCodigo(TITULO_CODIGO, linhas);
     },
 
     // ---------- Fluxo de luz ao rodar ----------
@@ -595,6 +661,10 @@
     tick: function (agora) {
       if (!this.modelos || !QL.visivel(this.el.object3D)) return;
       if (this.fluxo) this.animarFluxo(agora);
+      if (this.vendoCodigo && !(agora < this.proximoCodigo)) {
+        this.proximoCodigo = agora + 200;
+        this.atualizarCodigo(this.data.painel.components['painel-texto']);
+      }
       // encaixe livre mais perto da peça que está na mão cresce um pouco
       let alvo = null, pontoCabo = null;
       this.el.querySelectorAll('[pegavel]').forEach((p) => {

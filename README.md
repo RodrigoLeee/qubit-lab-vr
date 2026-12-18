@@ -19,7 +19,7 @@ O jogo começa numa nave espacial em forma de L. No corredor ficam as portas das
 |---|---|---|---|
 | 1 | **Quântico** | Superposição, medição e emaranhamento, um fenômeno por vez, com narração | Funcional |
 | 2 | **Qubit** | Girar um qubit na esfera de Bloch e encontrar estados, com o ciclo trigonométrico no equador | Funcional |
-| 3 | **Circuit** | Montar circuitos quânticos puxando portas (H, X, Y, Z, S, T, medição e CNOT) e cabos que ligam quaisquer fios, e rodar o circuito: um fluxo de luz percorre o caminho e cada detector mostra o resultado | Funcional |
+| 3 | **Circuit** | Montar circuitos quânticos puxando portas (H, X, Y, Z, S, T, medição e CNOT) e cabos que ligam quaisquer fios, e rodar o circuito: um fluxo de luz percorre o caminho e cada detector mostra o resultado. O painel da esquerda mostra o código em Qiskit do circuito montado | Funcional |
 | 4 | **Assets** | Galeria com todos os assets do jogo, cada um girando sobre um pedestal | Funcional |
 | 5 | **Vertical Slice** | Museu com três exposições separadas: o emaranhamento das girafas, o qubit e o circuito | Funcional |
 
@@ -158,6 +158,9 @@ Acesse https://localhost:8443. Para abrir no headset pela rede local, siga a se�
 - [Caddy](https://caddyserver.com) e Docker para servir com HTTPS
 
 ## Histórico de lançamentos
+
+* 0.8.0 - 18/12/2026
+    * Sala Circuit gera o código em Qiskit do circuito montado, atualizado a cada peça, no painel da esquerda
 
 * 0.7.5 - 18/12/2026
     * Porta reservada "Em breve" retirada do fim da ala da nave

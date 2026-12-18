@@ -304,7 +304,11 @@
         <a-entity montador-circuito="paleta: #paleta-circuito; painel: #painel-circuito" position="0 0 1.4"></a-entity>
 
         <!-- Painel da esquerda: o que é um circuito, como os textos do Quântico -->
-        <a-entity id="painel-circuito" painel-texto="largura: 1.9; altura: 1.55; tamanhoTexto: 44; cor: #ffe600" position="-2.25 1.5 1.9" rotation="0 35 0"></a-entity>
+        <a-entity id="painel-circuito" painel-texto="largura: 1.9; altura: 1.55; tamanhoTexto: 44; cor: #ffe600" position="-2.25 1.5 1.9" rotation="0 35 0">
+          <!-- Alterna o painel entre a explicação e o código Qiskit do circuito montado -->
+          <a-entity class="botao" position="0 -0.95 0.02"
+                    botao-neon="texto: Texto / Qiskit; largura: 0.9; altura: 0.24; tamanhoTexto: 0.5; cor: #ffe600; acao: circuito-codigo"></a-entity>
+        </a-entity>
 
         <!-- Barra da direita (acompanha o jogador): as peças e o cabo para puxar até o painel -->
         <a-entity seguir-camera="x: 1.0; y: 1.25; z: -0.75" rotation="0 -40 0">
