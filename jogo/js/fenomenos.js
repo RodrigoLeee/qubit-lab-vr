@@ -138,6 +138,23 @@
       });
       this.textura.needsUpdate = true;
     },
+    // Código: uma linha por item, em fonte de largura fixa, menor quando há muitas linhas.
+    escreverCodigo: function (titulo, linhas) {
+      this.escrever(titulo, []);
+      const { ctx, canvas } = this;
+      const m = 56, topo = m + 80;
+      const fonte = (t) => `${t}px Consolas, "Roboto Mono", monospace`;
+      let tam = Math.min(40, Math.floor((canvas.height - topo - m / 2) / (linhas.length * 1.35)));
+      ctx.font = fonte(tam);
+      const maior = Math.max(...linhas.map((l) => ctx.measureText(l).width));
+      tam = Math.min(tam, Math.floor(tam * (canvas.width - 2 * m) / maior));
+      ctx.font = fonte(tam);
+      linhas.forEach((l, i) => {
+        ctx.fillStyle = l.startsWith('#') ? '#8FB3C7' : '#E6FBFF';
+        ctx.fillText(l, m, topo + i * tam * 1.35);
+      });
+      this.textura.needsUpdate = true;
+    },
     mostrar: function (visivel, titulo, paragrafos) {
       this.el.object3D.visible = visivel;
       if (visivel) this.escrever(titulo, paragrafos);
